@@ -9,6 +9,21 @@ const __dirname = path.dirname(__filename)
 const ROOT_DIR = path.resolve(__dirname, '..')
 const DIST_DIR = path.join(ROOT_DIR, 'dist')
 const DIST_INDEX = path.join(DIST_DIR, 'index.html')
+const DIST_RANKING = path.join(DIST_DIR, 'data', 'ranking.json')
+
+const BUILD_WATCH_PATHS = [
+  'index.html',
+  'package.json',
+  'vite.config.ts',
+  'src',
+  'public',
+  'data/editorial.json',
+  'data/public-metrics.json',
+  'data/site-config.json',
+  'data/snapshots',
+  'scripts/build-data.mjs',
+  'scripts/score.mjs',
+]
 
 const APP_ID = 'eve-tieba-ranking'
 const HEALTH_PATH = '/__eve_tieba_ranking_health'
@@ -116,12 +131,56 @@ function detectPkgManager() {
   return null
 }
 
-function ensureBuilt() {
-  if (fs.existsSync(DIST_INDEX)) return true
+function getLatestMtimeMs(targetPath) {
+  if (!fs.existsSync(targetPath)) return 0
+  const stat = fs.statSync(targetPath)
+  if (stat.isFile()) return stat.mtimeMs
+  if (!stat.isDirectory()) return 0
 
-  console.log('[EVE 贴吧榜] 未检测到构建产物 dist/index.html，正在自动执行构建…')
+  let latest = 0
+  for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
+    const childPath = path.join(targetPath, entry.name)
+    const childMtime = entry.isDirectory()
+      ? getLatestMtimeMs(childPath)
+      : entry.isFile()
+        ? fs.statSync(childPath).mtimeMs
+        : 0
+    if (childMtime > latest) latest = childMtime
+  }
+  return latest
+}
+
+export function isDistStale(rootDir = ROOT_DIR) {
+  const distIndex = path.join(rootDir, 'dist', 'index.html')
+  const distRanking = path.join(rootDir, 'dist', 'data', 'ranking.json')
+  if (!fs.existsSync(distIndex) || !fs.existsSync(distRanking)) {
+    return true
+  }
+  const builtMtime = Math.min(fs.statSync(distIndex).mtimeMs, fs.statSync(distRanking).mtimeMs)
+  for (const relPath of BUILD_WATCH_PATHS) {
+    const latest = getLatestMtimeMs(path.join(rootDir, relPath))
+    if (latest > builtMtime) {
+      return true
+    }
+  }
+  return false
+}
+
+function ensureBuilt() {
+  const hasExistingDist = fs.existsSync(DIST_INDEX) && fs.existsSync(DIST_RANKING)
+  if (hasExistingDist && !isDistStale(ROOT_DIR)) return true
+
+  console.log(
+    hasExistingDist
+      ? '[EVE 贴吧榜] 检测到源码或榜单数据已更新，正在自动重新构建…'
+      : '[EVE 贴吧榜] 未检测到构建产物 dist/index.html，正在自动执行构建…',
+  )
   const pm = detectPkgManager()
   if (!pm) {
+    if (hasExistingDist) {
+      console.warn('[警告] 未检测到 pnpm 或 npm，无法自动重新构建，将继续使用现有 dist/。')
+      return true
+    }
     console.error('[错误] 未检测到 pnpm 或 npm，请先安装 Node.js / pnpm 后重试。')
     return false
   }
@@ -152,18 +211,32 @@ function ensureBuilt() {
   return true
 }
 
-function resolveFilePath(urlPath) {
-  let cleanPath = decodeURIComponent((urlPath || '/').split('?')[0])
+export function resolveFilePath(urlPath, distDir = DIST_DIR) {
+  let cleanPath
+  try {
+    cleanPath = decodeURIComponent((urlPath || '/').split('?')[0])
+  } catch {
+    return null
+  }
+  if (cleanPath.includes('\0')) {
+    return null
+  }
   if (cleanPath === '/' || cleanPath === '') {
     cleanPath = '/index.html'
   }
   const normalized = path.normalize(cleanPath).replace(/^(\.\.[/\\])+/, '')
-  let candidate = path.join(DIST_DIR, normalized)
+  const resolvedDist = path.resolve(distDir)
+  let candidate = path.resolve(resolvedDist, normalized.replace(/^[/\\]+/, ''))
+  const rel = path.relative(resolvedDist, candidate)
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    return null
+  }
   if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) {
     candidate = path.join(candidate, 'index.html')
-  }
-  if (!candidate.startsWith(DIST_DIR)) {
-    return null
+    const indexRel = path.relative(resolvedDist, candidate)
+    if (indexRel.startsWith('..') || path.isAbsolute(indexRel)) {
+      return null
+    }
   }
   if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
     return candidate
@@ -214,7 +287,14 @@ async function main() {
       'Content-Type': contentType,
       'Cache-Control': ext === '.html' || ext === '.json' ? 'no-cache' : 'public, max-age=3600',
     })
-    fs.createReadStream(filePath).pipe(res)
+    const stream = fs.createReadStream(filePath)
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
+      }
+      res.end('500 Internal Server Error')
+    })
+    stream.pipe(res)
   })
 
   server.listen(PORT, HOST, () => {
@@ -226,4 +306,8 @@ async function main() {
   })
 }
 
-main()
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)
+if (isDirectRun) {
+  main()
+}

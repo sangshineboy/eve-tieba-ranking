@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RankingPayload } from '../types'
 import { FriendLinksDialog } from './FriendLinksDialog'
-import { SiteNotices } from './SiteNotices'
+import { SiteNotices, VisitorStatsNotice } from './SiteNotices'
 
 function SiteVersion() {
   const { version, build } = __RELEASE__
@@ -135,18 +135,21 @@ export function SiteFooter({ site, onShowFormula }: SiteFooterProps) {
           </div>
         </div>
 
-        {/* Bottom Row: Left Visitor Counts + Right Site Version */}
+        {/* Bottom Row: Left Visitor Counts + Stats Notice + Right Site Version */}
         <div className="mx-auto max-w-7xl px-3 sm:px-5 pb-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-3.5">
-            <span
-              data-eve-visitor-counts
-              role="status"
-              className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[var(--text-secondary)] tabular-nums"
-            >
-              <span className="whitespace-nowrap">今日访问量 —</span>
-              <span className="whitespace-nowrap">总访问量 —</span>
-              <span className="whitespace-nowrap">总访问人数 —</span>
-            </span>
+            <div className="min-w-0 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[var(--text-secondary)]">
+              <span
+                data-eve-visitor-counts
+                role="status"
+                className="contents tabular-nums"
+              >
+                <span className="whitespace-nowrap">今日访问量 —</span>
+                <span className="whitespace-nowrap">总访问量 —</span>
+                <span className="whitespace-nowrap">总访问人数 —</span>
+              </span>
+              <VisitorStatsNotice />
+            </div>
             <SiteVersion />
           </div>
         </div>

@@ -24,7 +24,7 @@ export function detectDeviceEnv(uaString?: string): DeviceEnv {
   const isIOS = /iPhone|iPad|iPod/i.test(ua)
   const isAndroid = /Android/i.test(ua)
   const isMobile = isIOS || isAndroid || /Mobile|HarmonyOS|OpenHarmony/i.test(ua)
-  const isInAppBrowser = /MicroMessenger|QQ\/|Weibo|ByteLocale|Aweme|TikTok/i.test(ua)
+  const isInAppBrowser = /(?:MicroMessenger|\bQQ\/|Weibo|ByteLocale|Aweme|TikTok)/i.test(ua)
 
   let label = '桌面网页端 · 直达贴吧网页版'
   if (isMobile) {
@@ -50,6 +50,12 @@ export function getTiebaAppSchemeUrl(tid: number): string {
   return `com.baidu.tieba://unidispatch/pb?tid=${tid}&kz=${tid}`
 }
 
+export function shouldAttemptTiebaApp(mode: LinkOpenMode, env: DeviceEnv): boolean {
+  return mode === 'auto' && env.isMobile && !env.isInAppBrowser
+}
+
+let activeAppAttemptCleanup: (() => void) | null = null
+
 export function openTiebaThread(
   tid: number,
   options: {
@@ -62,7 +68,7 @@ export function openTiebaThread(
   const env = detectDeviceEnv()
 
   // 桌面端、用户手动锁定网页模式、或微信/QQ内置浏览器直接打开网页版
-  if (mode === 'web' || !env.isMobile || env.isInAppBrowser) {
+  if (!shouldAttemptTiebaApp(mode, env)) {
     window.open(webUrl, '_blank', 'noopener,noreferrer')
     if (env.isMobile && env.isInAppBrowser && mode === 'auto') {
       options.onStatus?.('内置浏览器不支持直接唤端，已为你打开贴吧移动页')
@@ -70,7 +76,11 @@ export function openTiebaThread(
     return 'web'
   }
 
+  // 若上一次唤端超时回调尚未结束，先清理避免多次点击互相覆盖跳转
+  activeAppAttemptCleanup?.()
+
   // 常规手机浏览器：尝试唤起百度贴吧 App，未唤起则自动回退到贴吧移动网页版
+  // 注意：不监听 window.blur，避免 iOS Safari 弹出“无法打开网页/是否打开 App”系统弹窗时误判为已唤起
   const schemeUrl = getTiebaAppSchemeUrl(tid)
   let appOpened = false
   let fallbackTimer: number | null = null
@@ -82,7 +92,9 @@ export function openTiebaThread(
     }
     document.removeEventListener('visibilitychange', onVisibilityChange)
     window.removeEventListener('pagehide', onLeave)
-    window.removeEventListener('blur', onLeave)
+    if (activeAppAttemptCleanup === cleanup) {
+      activeAppAttemptCleanup = null
+    }
   }
 
   const onLeave = () => {
@@ -96,9 +108,9 @@ export function openTiebaThread(
     }
   }
 
+  activeAppAttemptCleanup = cleanup
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('pagehide', onLeave)
-  window.addEventListener('blur', onLeave)
 
   options.onStatus?.('正在尝试唤起手机百度贴吧 App…')
   window.location.href = schemeUrl

@@ -11,7 +11,6 @@ interface SiteNoticesProps {
 export function SiteNotices({ feedback, githubFeedbackHref }: SiteNoticesProps) {
   const aboutDialog = useRef<HTMLDialogElement>(null)
   const feedbackDialog = useRef<HTMLDialogElement>(null)
-  const statsDialog = useRef<HTMLDialogElement>(null)
   const hasFeedback = Boolean(feedback?.qqGroup || githubFeedbackHref)
 
   return (
@@ -35,15 +34,6 @@ export function SiteNotices({ feedback, githubFeedbackHref }: SiteNoticesProps) 
           纠错与展示反馈
         </button>
       )}
-
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => statsDialog.current?.showModal()}
-        className="cursor-pointer hover:text-[var(--accent-primary)] transition-colors"
-      >
-        访问统计说明
-      </button>
 
       <SiteDialog
         ref={aboutDialog}
@@ -146,6 +136,23 @@ export function SiteNotices({ feedback, githubFeedbackHref }: SiteNoticesProps) 
           </div>
         </SiteDialog>
       )}
+    </>
+  )
+}
+
+export function VisitorStatsNotice() {
+  const statsDialog = useRef<HTMLDialogElement>(null)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => statsDialog.current?.showModal()}
+        className="whitespace-nowrap cursor-pointer text-xs text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)] transition-colors"
+      >
+        访问统计说明
+      </button>
 
       <SiteDialog
         ref={statsDialog}

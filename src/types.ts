@@ -70,10 +70,6 @@ export interface StoryItem {
   scoreShares: ScoreBreakdown
   relatedPosts?: RelatedPostLink[]
   timeline?: TimelineBeat[]
-  memeGuideRef?: {
-    label: string
-    url: string
-  }
 }
 
 export interface ForumStat {

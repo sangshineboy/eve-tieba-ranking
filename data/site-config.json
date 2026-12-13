@@ -6,11 +6,6 @@
   "footerIntro": "玩家独立维护的非官方站点。榜单依据已收录贴吧主题帖的公开数据快照计算，剧情梗概由站方整理。原帖文字、图片等内容的权利归各自权利人，点击标题或按钮可访问百度贴吧原帖。",
   "githubUrl": "https://github.com/sangshineboy/eve-tieba-ranking",
   "snapshotDate": "2026-12-13",
-  "snapshotFiles": [
-    "2026-12-06-eve-tieba.json",
-    "2026-12-06-eve-tieba-extra.json",
-    "2026-12-13-eve-tieba-candidates.json"
-  ],
   "feedback": {
     "qqGroup": {
       "number": "684345223",

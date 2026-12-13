@@ -17,101 +17,255 @@ const SNAPSHOTS_DIR = path.join(DATA_DIR, 'snapshots')
 const PUBLIC_METRICS_FILE = path.join(DATA_DIR, 'public-metrics.json')
 const OUT_FILE = path.join(ROOT_DIR, 'public', 'data', 'ranking.json')
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
-function mergeThreadRecord(prev, next) {
-  if (!prev) return { ...next }
+export function isValidDateStr(value) {
+  return typeof value === 'string' && ISO_DATE_RE.test(value)
+}
+
+function toNonNegInt(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n) || n <= 0) return 0
+  return Math.floor(n)
+}
+
+function toOptionalNonNegInt(value) {
+  if (value === null || value === undefined || value === '') return null
+  const n = Number(value)
+  if (!Number.isFinite(n) || n < 0) return null
+  return Math.floor(n)
+}
+
+export function isDetailThreadRecord(record) {
+  if (!record || typeof record !== 'object') return false
+  if (record._hasDetailCreateDate) return true
+  if (toOptionalNonNegInt(record.collect_num) !== null) return true
+  if (record.author_preview) return true
+  if (
+    Array.isArray(record.sources) &&
+    record.sources.some((src) => src === 'manual_tid' || String(src).startsWith('get_posts'))
+  ) {
+    return true
+  }
+  return false
+}
+
+export function mergeForumMeta(prev, next) {
+  if (!next || !next.fname) return prev ? { ...prev } : null
+  const nextMember = toNonNegInt(next.member_num)
+  const nextPost = toNonNegInt(next.post_num)
   return {
-    ...prev,
-    ...next,
-    fname: prev.fname || next.fname,
-    title: prev.title || next.title,
-    author: prev.author?.show_name ? prev.author : next.author,
-    is_good: Boolean(prev.is_good || next.is_good),
-    reply_num: Math.max(Number(prev.reply_num || 0), Number(next.reply_num || 0)),
-    agree: Math.max(Number(prev.agree || 0), Number(next.agree || 0)),
-    view_num: Math.max(Number(prev.view_num || 0), Number(next.view_num || 0)),
-    share_num: Math.max(Number(prev.share_num || 0), Number(next.share_num || 0)),
-    collect_num:
-      next.collect_num !== null && next.collect_num !== undefined
-        ? Number(next.collect_num)
-        : prev.collect_num !== null && prev.collect_num !== undefined
-          ? Number(prev.collect_num)
-          : 0,
-    create_date: prev.create_date || next.create_date || '',
-    last_date:
-      (next.last_date || '') > (prev.last_date || '')
-        ? next.last_date
-        : prev.last_date || next.last_date || '',
+    fname: next.fname,
+    member_num: nextMember > 0 ? nextMember : toNonNegInt(prev?.member_num),
+    post_num: nextPost > 0 ? nextPost : toNonNegInt(prev?.post_num),
   }
 }
 
-function normalizeForumKey(fname) {
+function pickCreateDate(prev, next) {
+  const prevDate = isValidDateStr(prev.create_date) ? prev.create_date : ''
+  const nextDate = isValidDateStr(next.create_date) ? next.create_date : ''
+  const prevDetail = Boolean(prevDate) && isDetailThreadRecord(prev)
+  const nextDetail = Boolean(nextDate) && isDetailThreadRecord(next)
+
+  if (prevDetail && !nextDetail) {
+    return { create_date: prevDate, _hasDetailCreateDate: true }
+  }
+  if (nextDetail && !prevDetail) {
+    return { create_date: nextDate, _hasDetailCreateDate: true }
+  }
+  const chosen =
+    prevDate && nextDate ? (prevDate < nextDate ? prevDate : nextDate) : prevDate || nextDate || ''
+  return {
+    create_date: chosen,
+    _hasDetailCreateDate: Boolean(chosen) && (prevDetail || nextDetail),
+  }
+}
+
+function pickLastDate(prevDateRaw, nextDateRaw) {
+  const prevDate = isValidDateStr(prevDateRaw) ? prevDateRaw : ''
+  const nextDate = isValidDateStr(nextDateRaw) ? nextDateRaw : ''
+  return prevDate && nextDate
+    ? nextDate > prevDate
+      ? nextDate
+      : prevDate
+    : nextDate || prevDate || ''
+}
+
+function normalizeFinalLastDate(lastDateRaw, createDate) {
+  const lastDate = isValidDateStr(lastDateRaw) ? lastDateRaw : ''
+  if (!lastDate) return createDate
+  if (createDate && lastDate < createDate) return createDate
+  return lastDate
+}
+
+function mergeCollectNum(prevVal, nextVal) {
+  const prevNum = toOptionalNonNegInt(prevVal)
+  const nextNum = toOptionalNonNegInt(nextVal)
+  if (prevNum !== null && nextNum !== null) {
+    return Math.max(prevNum, nextNum)
+  }
+  return nextNum ?? prevNum ?? null
+}
+
+function mergeAuthor(prevAuthor, nextAuthor) {
+  const showName =
+    nextAuthor?.show_name ||
+    prevAuthor?.show_name ||
+    nextAuthor?.user_name ||
+    prevAuthor?.user_name ||
+    ''
+  const userName = nextAuthor?.user_name || prevAuthor?.user_name || ''
+  const level = Math.max(toNonNegInt(prevAuthor?.level), toNonNegInt(nextAuthor?.level))
+  return {
+    ...(prevAuthor || {}),
+    ...(nextAuthor || {}),
+    show_name: showName,
+    user_name: userName,
+    level,
+  }
+}
+
+export function mergeThreadRecord(prev, next) {
+  if (!prev) {
+    const createDate = isValidDateStr(next.create_date) ? next.create_date : ''
+    return {
+      ...next,
+      tid: Number(next.tid),
+      fname: next.fname || 'eve',
+      title: next.title || '',
+      author: mergeAuthor(null, next.author),
+      is_good: Boolean(next.is_good),
+      reply_num: toNonNegInt(next.reply_num),
+      agree: toNonNegInt(next.agree),
+      view_num: toNonNegInt(next.view_num),
+      share_num: toNonNegInt(next.share_num),
+      collect_num: toOptionalNonNegInt(next.collect_num),
+      create_date: createDate,
+      last_date: pickLastDate('', next.last_date),
+      _hasDetailCreateDate: Boolean(createDate) && isDetailThreadRecord(next),
+    }
+  }
+
+  const { create_date: createDate, _hasDetailCreateDate } = pickCreateDate(prev, next)
+  return {
+    ...prev,
+    ...next,
+    tid: Number(next.tid || prev.tid),
+    fname: next.fname || prev.fname || 'eve',
+    title: next.title || prev.title || '',
+    author: mergeAuthor(prev.author, next.author),
+    is_good: Boolean(prev.is_good || next.is_good),
+    reply_num: Math.max(toNonNegInt(prev.reply_num), toNonNegInt(next.reply_num)),
+    agree: Math.max(toNonNegInt(prev.agree), toNonNegInt(next.agree)),
+    view_num: Math.max(toNonNegInt(prev.view_num), toNonNegInt(next.view_num)),
+    share_num: Math.max(toNonNegInt(prev.share_num), toNonNegInt(next.share_num)),
+    collect_num: mergeCollectNum(prev.collect_num, next.collect_num),
+    create_date: createDate,
+    last_date: pickLastDate(prev.last_date, next.last_date),
+    _hasDetailCreateDate,
+  }
+}
+
+export function sortSnapshotEntries(entries) {
+  return [...entries].sort((a, b) => {
+    const aTime = typeof a.data?.fetched_at === 'string' ? a.data.fetched_at : ''
+    const bTime = typeof b.data?.fetched_at === 'string' ? b.data.fetched_at : ''
+    if (aTime && bTime && aTime !== bTime) {
+      return aTime.localeCompare(bTime)
+    }
+    return a.fileName.localeCompare(b.fileName)
+  })
+}
+
+export function normalizeForumKey(fname) {
   if (fname === 'eve欧服') return 'eve欧服'
   return 'eve'
 }
 
-function sanitizePublicThread(raw) {
+export function sanitizePublicThread(raw) {
+  const createDate = isValidDateStr(raw.create_date) ? raw.create_date : ''
+  const lastDate = normalizeFinalLastDate(raw.last_date, createDate)
   return {
     tid: Number(raw.tid),
     fname: raw.fname || 'eve',
     title: raw.title || '',
     author: {
       show_name: raw.author?.show_name || raw.author?.user_name || '匿名飞行员',
-      level: Number(raw.author?.level || 0),
+      level: toNonNegInt(raw.author?.level),
     },
     is_good: Boolean(raw.is_good),
-    reply_num: Number(raw.reply_num || 0),
-    agree: Number(raw.agree || 0),
-    collect_num: Number(raw.collect_num || 0),
-    view_num: Number(raw.view_num || 0),
-    share_num: Number(raw.share_num || 0),
-    create_date: raw.create_date || '',
-    last_date: raw.last_date || raw.create_date || '',
+    reply_num: toNonNegInt(raw.reply_num),
+    agree: toNonNegInt(raw.agree),
+    collect_num: toNonNegInt(raw.collect_num),
+    view_num: toNonNegInt(raw.view_num),
+    share_num: toNonNegInt(raw.share_num),
+    create_date: createDate,
+    last_date: lastDate,
   }
 }
 
-function build() {
+export function build() {
   const siteConfig = readJson(path.join(DATA_DIR, 'site-config.json'))
   const editorial = readJson(path.join(DATA_DIR, 'editorial.json'))
 
   const threadMap = new Map()
   const forumMetaMap = new Map()
 
-  // 1. 优先读取公开精简指标快照（供公开仓库与 CI 独立构建，不含楼层原文）
-  if (fs.existsSync(PUBLIC_METRICS_FILE)) {
-    const pub = readJson(PUBLIC_METRICS_FILE)
-    for (const f of pub.forums || []) {
-      if (f.fname) forumMetaMap.set(f.fname, f)
-    }
-    for (const t of pub.threads || []) {
-      if (t.tid) threadMap.set(Number(t.tid), mergeThreadRecord(threadMap.get(Number(t.tid)), t))
+  // 1. 若本地工作区存在原始快照目录（已加入 .gitignore），按抓取时间正序从快照重建指标，避免旧 public-metrics 粘滞
+  let loadedLocalSnapshot = false
+  if (fs.existsSync(SNAPSHOTS_DIR)) {
+    const snapshotEntries = sortSnapshotEntries(
+      fs
+        .readdirSync(SNAPSHOTS_DIR)
+        .filter((name) => name.endsWith('.json'))
+        .map((fileName) => ({
+          fileName,
+          data: readJson(path.join(SNAPSHOTS_DIR, fileName)),
+        })),
+    )
+
+    for (const { data: snap } of snapshotEntries) {
+      loadedLocalSnapshot = true
+      for (const f of snap.forums || []) {
+        if (!f?.fname) continue
+        const merged = mergeForumMeta(forumMetaMap.get(f.fname), f)
+        if (merged) forumMetaMap.set(f.fname, merged)
+      }
+      for (const t of snap.threads || []) {
+        if (!t?.tid) continue
+        const tid = Number(t.tid)
+        threadMap.set(tid, mergeThreadRecord(threadMap.get(tid), t))
+      }
     }
   }
 
-  // 2. 若本地工作区存在原始快照（已加入 .gitignore），则合并最新指标并刷新公开精简快照
-  const snapshotFiles = siteConfig.snapshotFiles || []
-  let loadedLocalSnapshot = false
-  for (const fileName of snapshotFiles) {
-    const filePath = path.join(SNAPSHOTS_DIR, fileName)
-    if (!fs.existsSync(filePath)) continue
-    loadedLocalSnapshot = true
-    const snap = readJson(filePath)
-    for (const f of snap.forums || []) {
-      if (f.fname && !forumMetaMap.has(f.fname)) {
+  // 2. 公开仓库/CI 无本地快照时读取 public-metrics.json；有本地快照时仅补齐快照中缺失的贴吧或 tid
+  if (fs.existsSync(PUBLIC_METRICS_FILE)) {
+    const pub = readJson(PUBLIC_METRICS_FILE)
+    for (const f of pub.forums || []) {
+      if (!f?.fname) continue
+      const existing = forumMetaMap.get(f.fname)
+      if (!loadedLocalSnapshot || !existing) {
+        const merged = mergeForumMeta(existing, f)
+        if (merged) forumMetaMap.set(f.fname, merged)
+      } else if (existing.member_num === 0 || existing.post_num === 0) {
         forumMetaMap.set(f.fname, {
-          fname: f.fname,
-          member_num: Number(f.member_num || 0),
-          post_num: Number(f.post_num || 0),
+          fname: existing.fname,
+          member_num: existing.member_num || toNonNegInt(f.member_num),
+          post_num: existing.post_num || toNonNegInt(f.post_num),
         })
       }
     }
-    for (const t of snap.threads || []) {
-      if (!t.tid) continue
+    for (const t of pub.threads || []) {
+      if (!t?.tid) continue
       const tid = Number(t.tid)
-      threadMap.set(tid, mergeThreadRecord(threadMap.get(tid), t))
+      if (!loadedLocalSnapshot || !threadMap.has(tid)) {
+        threadMap.set(tid, mergeThreadRecord(threadMap.get(tid), t))
+      }
     }
   }
 
@@ -157,8 +311,8 @@ function build() {
 
     const { score, breakdown, shares } = computeHeatScore(aggMetrics)
     const forumKey = normalizeForumKey(raw.fname)
-    const createDate = raw.create_date || '2020-01-01'
-    const lastDate = raw.last_date || createDate
+    const createDate = isValidDateStr(raw.create_date) ? raw.create_date : '2020-01-01'
+    const lastDate = normalizeFinalLastDate(raw.last_date, createDate)
     const year = Number(createDate.slice(0, 4)) || 2020
 
     builtStories.push({
@@ -191,7 +345,6 @@ function build() {
       scoreShares: shares,
       relatedPosts: entry.relatedPosts || undefined,
       timeline: entry.timeline || undefined,
-      memeGuideRef: entry.memeGuideRef || undefined,
     })
   }
 
@@ -278,4 +431,8 @@ function build() {
   )
 }
 
-build()
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)
+if (isDirectRun) {
+  build()
+}
