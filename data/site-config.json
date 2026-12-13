@@ -1,0 +1,46 @@
+{
+  "name": "EVE 贴吧榜",
+  "siteEn": "EVE Tieba Ranking",
+  "subtitle": "EVE Tieba Ranking · 纯文字故事精选",
+  "description": "收录 EVE 吧与 EVE 欧服吧知名故事帖、星海编年、军团往事、战报纪实与圈内大瓜。先看剧情梗概再直达原帖——桌面端自动打开贴吧网页版，手机端自动尝试唤起百度贴吧 App。",
+  "footerIntro": "玩家独立维护的非官方站点。榜单依据已收录贴吧主题帖的公开数据快照计算，剧情梗概由站方整理。原帖文字、图片等内容的权利归各自权利人，点击标题或按钮可访问百度贴吧原帖。",
+  "githubUrl": "https://github.com/sangshineboy/eve-tieba-ranking",
+  "snapshotDate": "2026-12-13",
+  "snapshotFiles": [
+    "2026-12-06-eve-tieba.json",
+    "2026-12-06-eve-tieba-extra.json",
+    "2026-12-13-eve-tieba-candidates.json"
+  ],
+  "feedback": {
+    "qqGroup": {
+      "number": "684345223",
+      "url": "https://qm.qq.com/q/EPRc1bJbCU"
+    }
+  },
+  "friendLinks": [
+    {
+      "name": "EVE 视频榜",
+      "label": "EVE 视频榜",
+      "url": "https://videos.xn--eve-0i3e503eduh.top/",
+      "displayHost": "videos.eve梗指南.top",
+      "tag": "历史视频榜",
+      "desc": "收录 B 站 EVE Online 端游与手游《无烬星河》历史高热视频，按公开公式透明计分归档。"
+    },
+    {
+      "name": "EVE 工具箱",
+      "label": "EVE 工具箱",
+      "url": "https://tools.xn--eve-0i3e503eduh.top/",
+      "displayHost": "tools.eve梗指南.top",
+      "tag": "聚合导航",
+      "desc": "EVE 工具箱 · 实用工具导航，汇总常用 EVE 工具与实用网站。"
+    },
+    {
+      "name": "EVE 梗指南",
+      "label": "EVE 梗指南",
+      "url": "https://xn--eve-0i3e503eduh.top/",
+      "displayHost": "eve梗指南.top",
+      "tag": "社区词典",
+      "desc": "收录 EVE Online 中文社区黑话、经典名场面与圈内典故。"
+    }
+  ]
+}

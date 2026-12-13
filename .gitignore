@@ -1,0 +1,29 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.commandcode/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Local scraper & raw snapshots (kept locally, excluded from public Git history)
+scraper/
+data/seeds.json
+data/candidates/
+data/snapshots/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,29 @@
+{
+  "name": "eve-tieba-ranking",
+  "private": true,
+  "version": "0.1.0",
+  "description": "EVE 贴吧榜（EVE Tieba Ranking）— 收录 EVE 吧与 EVE 欧服吧知名故事帖的纯文字综合热度排行榜与双端智能跳转导航站",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build-data.mjs && tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "data:build": "node scripts/build-data.mjs",
+    "test": "node --test scripts/score.test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  }
+}

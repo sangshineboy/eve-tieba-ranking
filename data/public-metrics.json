@@ -1,0 +1,937 @@
+{
+  "schemaVersion": "eve-tieba-public-metrics-v1",
+  "snapshotDate": "2026-12-13",
+  "note": "仅包含已收录主题帖的公开计数指标与标题元数据，不含楼层正文或采集脚本。",
+  "forums": [
+    {
+      "fname": "eve",
+      "member_num": 578051,
+      "post_num": 27807465
+    },
+    {
+      "fname": "eve欧服",
+      "member_num": 46474,
+      "post_num": 1781736
+    }
+  ],
+  "threads": [
+    {
+      "tid": 3061786622,
+      "fname": "eve",
+      "title": "《人物》第一期，军用馒头",
+      "author": {
+        "show_name": "炎与霜的交响",
+        "level": 14
+      },
+      "is_good": true,
+      "reply_num": 370,
+      "agree": 59,
+      "collect_num": 11,
+      "view_num": 30610,
+      "share_num": 3,
+      "create_date": "2014-05-23",
+      "last_date": "2023-10-01"
+    },
+    {
+      "tid": 3636720966,
+      "fname": "eve",
+      "title": "寻找新伊甸共同的记忆——eve两年回忆录",
+      "author": {
+        "show_name": "无尽宇星",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 1028,
+      "agree": 17,
+      "collect_num": 4,
+      "view_num": 9434,
+      "share_num": 2,
+      "create_date": "2015-03-15",
+      "last_date": "2015-03-15"
+    },
+    {
+      "tid": 4231215605,
+      "fname": "eve",
+      "title": "【据说是正史】椰子大酱的2015 TGA和PIBC战争回忆录",
+      "author": {
+        "show_name": "不含维生素",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 1092,
+      "agree": 65,
+      "collect_num": 9,
+      "view_num": 23887,
+      "share_num": 19,
+      "create_date": "2015-12-24",
+      "last_date": "2015-12-24"
+    },
+    {
+      "tid": 4698262749,
+      "fname": "eve",
+      "title": "带你们看看2008年的EVE长什么样，大量老截图。。。",
+      "author": {
+        "show_name": "全家桶的怨念",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 551,
+      "agree": 260,
+      "collect_num": 66,
+      "view_num": 27933,
+      "share_num": 9,
+      "create_date": "2016-07-28",
+      "last_date": "2016-07-28"
+    },
+    {
+      "tid": 4922658960,
+      "fname": "eve",
+      "title": "那些年的金戈铁马，EVE国服大战纪实",
+      "author": {
+        "show_name": "无尽宇星",
+        "level": 17
+      },
+      "is_good": true,
+      "reply_num": 311,
+      "agree": 206,
+      "collect_num": 56,
+      "view_num": 33645,
+      "share_num": 38,
+      "create_date": "2017-01-01",
+      "last_date": "2025-12-27"
+    },
+    {
+      "tid": 5133438329,
+      "fname": "eve欧服",
+      "title": "新星回忆录：我在P团当总监的日子",
+      "author": {
+        "show_name": "Nova0730",
+        "level": 0
+      },
+      "is_good": false,
+      "reply_num": 83,
+      "agree": 2,
+      "collect_num": 0,
+      "view_num": 842,
+      "share_num": 1,
+      "create_date": "2017-05-26",
+      "last_date": "2017-05-26"
+    },
+    {
+      "tid": 5365123114,
+      "fname": "eve欧服",
+      "title": "画说EVE欧服的故事",
+      "author": {
+        "show_name": "月与星云",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 954,
+      "agree": 2089,
+      "collect_num": 125,
+      "view_num": 108940,
+      "share_num": 414,
+      "create_date": "2017-10-10",
+      "last_date": "2017-10-10"
+    },
+    {
+      "tid": 5373755164,
+      "fname": "eve欧服",
+      "title": "新人欧服PVP作死日记",
+      "author": {
+        "show_name": "Roadhardt",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 231,
+      "agree": 147,
+      "collect_num": 19,
+      "view_num": 13880,
+      "share_num": 24,
+      "create_date": "2017-10-15",
+      "last_date": "2017-10-15"
+    },
+    {
+      "tid": 5556782142,
+      "fname": "eve欧服",
+      "title": "南方战争Blue Donut War回顾（连载）",
+      "author": {
+        "show_name": "lataf723",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 224,
+      "agree": 168,
+      "collect_num": 0,
+      "view_num": 19074,
+      "share_num": 43,
+      "create_date": "2018-02-19",
+      "last_date": "2018-02-19"
+    },
+    {
+      "tid": 5688249663,
+      "fname": "eve欧服",
+      "title": "移民联盟：RR游骑兵简史【不断更新ing】",
+      "author": {
+        "show_name": "夺米台风",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 479,
+      "agree": 467,
+      "collect_num": 3,
+      "view_num": 33359,
+      "share_num": 25,
+      "create_date": "2018-05-07",
+      "last_date": "2018-05-07"
+    },
+    {
+      "tid": 5699963390,
+      "fname": "eve",
+      "title": "我在EVE这几年（长篇连载）（重发）",
+      "author": {
+        "show_name": "SEC血染花",
+        "level": 14
+      },
+      "is_good": true,
+      "reply_num": 427,
+      "agree": 334,
+      "collect_num": 47,
+      "view_num": 30651,
+      "share_num": 44,
+      "create_date": "2018-05-15",
+      "last_date": "2023-10-06"
+    },
+    {
+      "tid": 5828098565,
+      "fname": "eve",
+      "title": "【2018】CCP之行的总结",
+      "author": {
+        "show_name": "烤一烤",
+        "level": 16
+      },
+      "is_good": true,
+      "reply_num": 726,
+      "agree": 217,
+      "collect_num": 0,
+      "view_num": 26531,
+      "share_num": 28,
+      "create_date": "2018-08-06",
+      "last_date": "2022-08-28"
+    },
+    {
+      "tid": 5895779390,
+      "fname": "eve欧服",
+      "title": "三心的回忆录",
+      "author": {
+        "show_name": "曳雨声繁",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 161,
+      "agree": 57,
+      "collect_num": 2,
+      "view_num": 10818,
+      "share_num": 20,
+      "create_date": "2018-09-27",
+      "last_date": "2018-09-27"
+    },
+    {
+      "tid": 5989085245,
+      "fname": "eve欧服",
+      "title": "一个非常棒的公益组织《EVE-Scout Enclave》",
+      "author": {
+        "show_name": "别别开枪_是我",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 33,
+      "agree": 43,
+      "collect_num": 0,
+      "view_num": 5664,
+      "share_num": 11,
+      "create_date": "2018-12-26",
+      "last_date": "2018-12-26"
+    },
+    {
+      "tid": 6078045856,
+      "fname": "eve欧服",
+      "title": "【纪实】凛冬联盟群2019春季主权防守战",
+      "author": {
+        "show_name": "连山🌛💤",
+        "level": 0
+      },
+      "is_good": true,
+      "reply_num": 343,
+      "agree": 484,
+      "collect_num": 0,
+      "view_num": 46961,
+      "share_num": 29,
+      "create_date": "2019-03-24",
+      "last_date": "2019-03-24"
+    },
+    {
+      "tid": 6498680826,
+      "fname": "eve欧服",
+      "title": "闲来无事，写在afk（？）之前《我眼中的华人势力》",
+      "author": {
+        "show_name": "Henry✨G",
+        "level": 9
+      },
+      "is_good": true,
+      "reply_num": 128,
+      "agree": 192,
+      "collect_num": 19,
+      "view_num": 12820,
+      "share_num": 18,
+      "create_date": "2020-02-18",
+      "last_date": "2023-02-07"
+    },
+    {
+      "tid": 6656022309,
+      "fname": "eve欧服",
+      "title": "EVE欧服华人势力发展简史",
+      "author": {
+        "show_name": "连山🌛💤",
+        "level": 16
+      },
+      "is_good": true,
+      "reply_num": 1164,
+      "agree": 2025,
+      "collect_num": 530,
+      "view_num": 118838,
+      "share_num": 193,
+      "create_date": "2020-05-02",
+      "last_date": "2026-04-30"
+    },
+    {
+      "tid": 6682181990,
+      "fname": "eve欧服",
+      "title": "[公告]关于撤销 eve欧服 吧吧主管理权限的说明",
+      "author": {
+        "show_name": "贴吧吧主小管家",
+        "level": 1
+      },
+      "is_good": false,
+      "reply_num": 163,
+      "agree": 560,
+      "collect_num": 15,
+      "view_num": 49720,
+      "share_num": 22,
+      "create_date": "2020-05-15",
+      "last_date": "2020-05-15"
+    },
+    {
+      "tid": 6740987877,
+      "fname": "eve",
+      "title": "【长篇开坑】【全世界的二五仔联合起来】海盗联盟特武回忆录",
+      "author": {
+        "show_name": "嗨森伯格",
+        "level": 10
+      },
+      "is_good": true,
+      "reply_num": 245,
+      "agree": 124,
+      "collect_num": 34,
+      "view_num": 15293,
+      "share_num": 29,
+      "create_date": "2020-06-11",
+      "last_date": "2025-05-22"
+    },
+    {
+      "tid": 6764045148,
+      "fname": "eve",
+      "title": "小船莽系列",
+      "author": {
+        "show_name": "贴吧用户_aJQRetb",
+        "level": 7
+      },
+      "is_good": true,
+      "reply_num": 360,
+      "agree": 441,
+      "collect_num": 0,
+      "view_num": 23493,
+      "share_num": 42,
+      "create_date": "2020-06-22",
+      "last_date": "2022-05-04"
+    },
+    {
+      "tid": 6862023486,
+      "fname": "eve",
+      "title": "欧服世界大战目前战况。7月5日-8月5日",
+      "author": {
+        "show_name": "无情者-艾萨里昂",
+        "level": 14
+      },
+      "is_good": true,
+      "reply_num": 156,
+      "agree": 290,
+      "collect_num": 2,
+      "view_num": 24304,
+      "share_num": 11,
+      "create_date": "2020-08-05",
+      "last_date": "2021-09-19"
+    },
+    {
+      "tid": 7025153799,
+      "fname": "eve",
+      "title": "【长期更新】VVV联盟传说和奇闻异事",
+      "author": {
+        "show_name": "古斯塔斯干员☎",
+        "level": 12
+      },
+      "is_good": true,
+      "reply_num": 254,
+      "agree": 322,
+      "collect_num": 79,
+      "view_num": 22481,
+      "share_num": 24,
+      "create_date": "2020-10-17",
+      "last_date": "2026-07-23"
+    },
+    {
+      "tid": 7113983502,
+      "fname": "eve欧服",
+      "title": "【掠夺无双日记】",
+      "author": {
+        "show_name": "ColdSword",
+        "level": 15
+      },
+      "is_good": true,
+      "reply_num": 176,
+      "agree": 179,
+      "collect_num": 10,
+      "view_num": 11170,
+      "share_num": 29,
+      "create_date": "2020-11-26",
+      "last_date": "2023-01-19"
+    },
+    {
+      "tid": 7174255057,
+      "fname": "eve欧服",
+      "title": "自制欧服搞笑短篇插画--长期不定时更新",
+      "author": {
+        "show_name": "白乐心🌙",
+        "level": 10
+      },
+      "is_good": true,
+      "reply_num": 351,
+      "agree": 539,
+      "collect_num": 205,
+      "view_num": 22542,
+      "share_num": 16,
+      "create_date": "2020-12-30",
+      "last_date": "2026-11-03"
+    },
+    {
+      "tid": 7240217506,
+      "fname": "eve欧服",
+      "title": "《如何从0开始学着当好一个兵》钟灵一 故事篇",
+      "author": {
+        "show_name": "森屿海zz",
+        "level": 9
+      },
+      "is_good": true,
+      "reply_num": 78,
+      "agree": 37,
+      "collect_num": 44,
+      "view_num": 4849,
+      "share_num": 4,
+      "create_date": "2021-02-25",
+      "last_date": "2024-02-27"
+    },
+    {
+      "tid": 7349117097,
+      "fname": "eve",
+      "title": "PIBC5月12号晚的GM访谈记录放出了，听了一晚上总结了一下",
+      "author": {
+        "show_name": "樱满彼岸",
+        "level": 9
+      },
+      "is_good": true,
+      "reply_num": 281,
+      "agree": 360,
+      "collect_num": 39,
+      "view_num": 28654,
+      "share_num": 14,
+      "create_date": "2021-05-14",
+      "last_date": "2023-06-15"
+    },
+    {
+      "tid": 7688600624,
+      "fname": "eve",
+      "title": "今年全球EVE圈最大的乐子（可能明年也是）欧服AOM事件始末。",
+      "author": {
+        "show_name": "无情者-艾萨里昂",
+        "level": 14
+      },
+      "is_good": true,
+      "reply_num": 567,
+      "agree": 1730,
+      "collect_num": 358,
+      "view_num": 57614,
+      "share_num": 100,
+      "create_date": "2022-01-08",
+      "last_date": "2025-03-21"
+    },
+    {
+      "tid": 7764089155,
+      "fname": "eve",
+      "title": "【长文】3V和PIBC相爱相杀，原因竟然是它？",
+      "author": {
+        "show_name": "纯情不骚王代表",
+        "level": 8
+      },
+      "is_good": true,
+      "reply_num": 215,
+      "agree": 271,
+      "collect_num": 162,
+      "view_num": 18533,
+      "share_num": 30,
+      "create_date": "2022-03-18",
+      "last_date": "2026-01-30"
+    },
+    {
+      "tid": 7802287785,
+      "fname": "eve",
+      "title": "希望还有人记得侏儒永动机",
+      "author": {
+        "show_name": "-诺尔莎酱",
+        "level": 6
+      },
+      "is_good": true,
+      "reply_num": 333,
+      "agree": 1120,
+      "collect_num": 53,
+      "view_num": 30009,
+      "share_num": 19,
+      "create_date": "2022-04-18",
+      "last_date": "2026-12-05"
+    },
+    {
+      "tid": 7803014915,
+      "fname": "eve",
+      "title": "关于永远的侏儒永动机退增强前后相关事宜的综述",
+      "author": {
+        "show_name": "黑夜中的花猫",
+        "level": 15
+      },
+      "is_good": true,
+      "reply_num": 61,
+      "agree": 99,
+      "collect_num": 14,
+      "view_num": 9398,
+      "share_num": 2,
+      "create_date": "2022-04-19",
+      "last_date": "2022-08-23"
+    },
+    {
+      "tid": 7844352824,
+      "fname": "eve",
+      "title": "号外！号外！ISU恐内乱！",
+      "author": {
+        "show_name": "即刻h",
+        "level": 8
+      },
+      "is_good": true,
+      "reply_num": 87,
+      "agree": 78,
+      "collect_num": 5,
+      "view_num": 14907,
+      "share_num": 23,
+      "create_date": "2022-05-21",
+      "last_date": "2024-02-22"
+    },
+    {
+      "tid": 7870346875,
+      "fname": "eve欧服",
+      "title": "咸鱼玩家，自搓超旗记录",
+      "author": {
+        "show_name": "高钙低脂肪🍼",
+        "level": 9
+      },
+      "is_good": false,
+      "reply_num": 229,
+      "agree": 251,
+      "collect_num": 52,
+      "view_num": 17460,
+      "share_num": 14,
+      "create_date": "2022-06-09",
+      "last_date": "2026-12-05"
+    },
+    {
+      "tid": 7985653000,
+      "fname": "eve",
+      "title": "权术、人心与阴谋——记某位3V联盟指挥凌晨2点的直播切瓜",
+      "author": {
+        "show_name": "DeltaFalcon",
+        "level": 1
+      },
+      "is_good": true,
+      "reply_num": 183,
+      "agree": 146,
+      "collect_num": 57,
+      "view_num": 15224,
+      "share_num": 13,
+      "create_date": "2022-08-22",
+      "last_date": "2026-09-17"
+    },
+    {
+      "tid": 8298947427,
+      "fname": "eve欧服",
+      "title": "北方战争记录帖",
+      "author": {
+        "show_name": "魔焱",
+        "level": 11
+      },
+      "is_good": true,
+      "reply_num": 425,
+      "agree": 442,
+      "collect_num": 630,
+      "view_num": 31302,
+      "share_num": 14,
+      "create_date": "2023-03-08",
+      "last_date": "2026-02-01"
+    },
+    {
+      "tid": 8364932821,
+      "fname": "eve欧服",
+      "title": "欧服一个新军团的建设之旅",
+      "author": {
+        "show_name": "😈老雷",
+        "level": 11
+      },
+      "is_good": false,
+      "reply_num": 535,
+      "agree": 224,
+      "collect_num": 128,
+      "view_num": 25591,
+      "share_num": 14,
+      "create_date": "2023-04-17",
+      "last_date": "2023-04-17"
+    },
+    {
+      "tid": 8738371316,
+      "fname": "eve欧服",
+      "title": "一个无名小卒的回忆录（长更）",
+      "author": {
+        "show_name": "陌然浅浅笑",
+        "level": 8
+      },
+      "is_good": true,
+      "reply_num": 353,
+      "agree": 371,
+      "collect_num": 165,
+      "view_num": 17831,
+      "share_num": 21,
+      "create_date": "2023-11-23",
+      "last_date": "2026-11-30"
+    },
+    {
+      "tid": 9392167312,
+      "fname": "eve欧服",
+      "title": "强烈建议避坑pla军团！附解决办法",
+      "author": {
+        "show_name": "躍遷擾頻",
+        "level": 5
+      },
+      "is_good": false,
+      "reply_num": 28,
+      "agree": 204,
+      "collect_num": 10,
+      "view_num": 12969,
+      "share_num": 3,
+      "create_date": "2025-01-06",
+      "last_date": "2025-01-06"
+    },
+    {
+      "tid": 9394320576,
+      "fname": "eve欧服",
+      "title": "开坑一个新人来到欧服后从零开始的军团建设路程",
+      "author": {
+        "show_name": "1643528892a",
+        "level": 9
+      },
+      "is_good": false,
+      "reply_num": 412,
+      "agree": 126,
+      "collect_num": 49,
+      "view_num": 14567,
+      "share_num": 12,
+      "create_date": "2025-01-07",
+      "last_date": "2026-12-05"
+    },
+    {
+      "tid": 9486041417,
+      "fname": "eve欧服",
+      "title": "悲报，衍生大电池成联盟战备物资，jita市场供不应求",
+      "author": {
+        "show_name": "低调😘白给少年",
+        "level": 10
+      },
+      "is_good": false,
+      "reply_num": 8,
+      "agree": 13,
+      "collect_num": 1,
+      "view_num": 2579,
+      "share_num": 3,
+      "create_date": "2025-02-11",
+      "last_date": "2025-02-11"
+    },
+    {
+      "tid": 9486732980,
+      "fname": "eve欧服",
+      "title": "IGC感人大电池倒卖私信爆破苦主删帖事件收藏纪念贴",
+      "author": {
+        "show_name": "Wilde/蓝",
+        "level": 7
+      },
+      "is_good": false,
+      "reply_num": 14,
+      "agree": 51,
+      "collect_num": 1,
+      "view_num": 1408,
+      "share_num": 1,
+      "create_date": "2025-02-12",
+      "last_date": "2025-02-12"
+    },
+    {
+      "tid": 9487993289,
+      "fname": "eve欧服",
+      "title": "40大电池事件记录贴。",
+      "author": {
+        "show_name": "忆彦睿",
+        "level": 8
+      },
+      "is_good": false,
+      "reply_num": 37,
+      "agree": 59,
+      "collect_num": 4,
+      "view_num": 3619,
+      "share_num": 11,
+      "create_date": "2025-02-12",
+      "last_date": "2025-02-12"
+    },
+    {
+      "tid": 9742580717,
+      "fname": "eve",
+      "title": "晨曦袍泽联盟 记事帖（持续更新）",
+      "author": {
+        "show_name": "伊莱挪亚",
+        "level": 8
+      },
+      "is_good": true,
+      "reply_num": 526,
+      "agree": 342,
+      "collect_num": 35,
+      "view_num": 18091,
+      "share_num": 6,
+      "create_date": "2025-05-26",
+      "last_date": "2026-08-31"
+    },
+    {
+      "tid": 9749065335,
+      "fname": "eve欧服",
+      "title": "给所有准备入坑的新人一封信，加入混沌军团一定要三思！！！",
+      "author": {
+        "show_name": "纳格兰的夜空",
+        "level": 6
+      },
+      "is_good": false,
+      "reply_num": 304,
+      "agree": 413,
+      "collect_num": 23,
+      "view_num": 11295,
+      "share_num": 16,
+      "create_date": "2025-05-29",
+      "last_date": "2025-05-29"
+    },
+    {
+      "tid": 9922056727,
+      "fname": "eve欧服",
+      "title": "狂人日记 -- 记录下这轮回归下00的故事",
+      "author": {
+        "show_name": "狂野张狂人",
+        "level": 11
+      },
+      "is_good": false,
+      "reply_num": 43,
+      "agree": 17,
+      "collect_num": 1,
+      "view_num": 3438,
+      "share_num": 1,
+      "create_date": "2025-08-02",
+      "last_date": "2025-08-02"
+    },
+    {
+      "tid": 10476537533,
+      "fname": "eve欧服",
+      "title": "PH 崩盘启示录【转载自HY的文章】",
+      "author": {
+        "show_name": "Murphy",
+        "level": 6
+      },
+      "is_good": true,
+      "reply_num": 61,
+      "agree": 182,
+      "collect_num": 66,
+      "view_num": 7929,
+      "share_num": 18,
+      "create_date": "2026-02-10",
+      "last_date": "2026-11-30"
+    },
+    {
+      "tid": 10482607135,
+      "fname": "eve欧服",
+      "title": "混沌仲裁者（CACX）最近被劝退的牢陆",
+      "author": {
+        "show_name": "EVE欧服牢陆",
+        "level": 7
+      },
+      "is_good": false,
+      "reply_num": 172,
+      "agree": 266,
+      "collect_num": 18,
+      "view_num": 9943,
+      "share_num": 37,
+      "create_date": "2026-02-12",
+      "last_date": "2026-12-05"
+    },
+    {
+      "tid": 10489881442,
+      "fname": "eve欧服",
+      "title": "创世内部矛盾还有和frt的爱恨情仇",
+      "author": {
+        "show_name": "登露露7",
+        "level": 6
+      },
+      "is_good": false,
+      "reply_num": 73,
+      "agree": 209,
+      "collect_num": 20,
+      "view_num": 10120,
+      "share_num": 19,
+      "create_date": "2026-02-15",
+      "last_date": "2026-02-15"
+    },
+    {
+      "tid": 10604804083,
+      "fname": "eve欧服",
+      "title": "历史的终结",
+      "author": {
+        "show_name": "魔焱",
+        "level": 11
+      },
+      "is_good": true,
+      "reply_num": 336,
+      "agree": 235,
+      "collect_num": 213,
+      "view_num": 18279,
+      "share_num": 8,
+      "create_date": "2026-04-01",
+      "last_date": "2026-10-12"
+    },
+    {
+      "tid": 10635420254,
+      "fname": "eve欧服",
+      "title": "在frt死之前，这游戏永远无法正常交流了",
+      "author": {
+        "show_name": "传中够多有保底",
+        "level": 5
+      },
+      "is_good": false,
+      "reply_num": 87,
+      "agree": 432,
+      "collect_num": 21,
+      "view_num": 9507,
+      "share_num": 13,
+      "create_date": "2026-04-13",
+      "last_date": "2026-04-13"
+    },
+    {
+      "tid": 10947640275,
+      "fname": "eve欧服",
+      "title": "整个帖子评点10大肉团。欢迎指正",
+      "author": {
+        "show_name": "矿头是我",
+        "level": 8
+      },
+      "is_good": false,
+      "reply_num": 187,
+      "agree": 101,
+      "collect_num": 8,
+      "view_num": 6663,
+      "share_num": 22,
+      "create_date": "2026-08-16",
+      "last_date": "2026-08-16"
+    },
+    {
+      "tid": 11007608979,
+      "fname": "eve欧服",
+      "title": "开个帖子，记录一下KZU和PLA的那些事",
+      "author": {
+        "show_name": "夜半心凉凉",
+        "level": 7
+      },
+      "is_good": false,
+      "reply_num": 41,
+      "agree": 161,
+      "collect_num": 5,
+      "view_num": 4168,
+      "share_num": 9,
+      "create_date": "2026-09-09",
+      "last_date": "2026-09-09"
+    },
+    {
+      "tid": 11093510329,
+      "fname": "eve欧服",
+      "title": "欧贝超期bait，势力泰坦陨落",
+      "author": {
+        "show_name": "拉杆不如拉她",
+        "level": 8
+      },
+      "is_good": false,
+      "reply_num": 91,
+      "agree": 149,
+      "collect_num": 10,
+      "view_num": 4872,
+      "share_num": 7,
+      "create_date": "2026-10-10",
+      "last_date": "2026-12-06"
+    },
+    {
+      "tid": 11154985367,
+      "fname": "eve欧服",
+      "title": "[记录贴]我要在eve挣够10000亿ISK！！！",
+      "author": {
+        "show_name": "哦呦啊哈✨",
+        "level": 0
+      },
+      "is_good": false,
+      "reply_num": 37,
+      "agree": 12,
+      "collect_num": 1,
+      "view_num": 1596,
+      "share_num": 0,
+      "create_date": "2026-10-31",
+      "last_date": "2026-10-31"
+    },
+    {
+      "tid": 11241467412,
+      "fname": "eve欧服",
+      "title": "Frt要求缴纳入团费，随后找理由把我提出，但入团费却不返",
+      "author": {
+        "show_name": "MVTD",
+        "level": 6
+      },
+      "is_good": false,
+      "reply_num": 299,
+      "agree": 301,
+      "collect_num": 15,
+      "view_num": 6852,
+      "share_num": 58,
+      "create_date": "2026-11-29",
+      "last_date": "2026-12-05"
+    }
+  ]
+}
