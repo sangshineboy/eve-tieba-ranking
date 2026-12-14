@@ -21,6 +21,7 @@
   }
 
   :root.dark {
+    color-scheme: dark;
     --bg-page: #0a0f18;
     --bg-surface: #111826;
     --bg-surface-muted: #172133;
@@ -61,6 +62,12 @@
   }
 }
 
+.font-book {
+  font-family:
+    "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong",
+    "SimSun", Georgia, serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -73,46 +80,303 @@
   display: none;
 }
 
-.book-cover {
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.5),
-    2px 3px 0 -1px rgba(255, 255, 255, 0.72),
-    3px 4px 0 -1px rgba(23, 26, 33, 0.08),
-    0 8px 18px -6px rgba(23, 26, 33, 0.14);
+/* ===== Bookshelf Tier & Physical Plank ===== */
+
+.bookshelf-deck {
+  height: 13px;
+  clip-path: polygon(0.7% 0%, 99.3% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    180deg,
+    #b5936a 0%,
+    #d4b78f 32%,
+    #e5cfa9 88%,
+    #f2e2c6 100%
+  );
 }
 
-.book-cover:hover {
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.55),
-    2px 4px 0 -1px rgba(255, 255, 255, 0.78),
-    3px 5px 0 -1px rgba(23, 26, 33, 0.1),
-    0 16px 28px -8px rgba(23, 26, 33, 0.2);
+@media (min-width: 640px) {
+  .bookshelf-deck {
+    height: 16px;
+  }
 }
 
-.dark .book-cover {
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.08),
-    2px 3px 0 -1px rgba(17, 24, 38, 0.9),
-    3px 4px 0 -1px rgba(255, 255, 255, 0.08),
-    0 10px 22px -6px rgba(0, 0, 0, 0.55);
+.dark .bookshelf-deck {
+  background: linear-gradient(
+    180deg,
+    #080d16 0%,
+    #141f31 38%,
+    #1d2c44 90%,
+    #2a4060 100%
+  );
 }
 
-.dark .book-cover:hover {
+.bookshelf-fascia {
+  border-radius: 1px 1px 5px 5px;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(92, 58, 24, 0.045) 0px,
+      rgba(92, 58, 24, 0.045) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(180deg, #c9a67a 0%, #b58f60 48%, #9a7449 100%);
+  border-top: 1px solid rgba(255, 248, 232, 0.55);
+  border-bottom: 1px solid rgba(72, 44, 16, 0.42);
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
-    2px 4px 0 -1px rgba(17, 24, 38, 0.95),
-    3px 5px 0 -1px rgba(255, 255, 255, 0.12),
-    0 18px 32px -8px rgba(0, 0, 0, 0.72);
+    inset 0 -2px 3px rgba(68, 40, 14, 0.2),
+    0 12px 22px -6px rgba(56, 36, 16, 0.26),
+    0 4px 8px -2px rgba(56, 36, 16, 0.16);
 }
 
-.book-spine-crease {
+.dark .bookshelf-fascia {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #1b273b 0%, #131c2c 55%, #0c1320 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.34);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
   box-shadow:
-    inset -1px 0 2px rgba(0, 0, 0, 0.22),
-    1px 0 0 rgba(255, 255, 255, 0.32);
+    inset 0 1px 0 rgba(125, 211, 252, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+    0 14px 28px -6px rgba(0, 0, 0, 0.72),
+    0 4px 10px -2px rgba(0, 0, 0, 0.48);
 }
 
-.dark .book-spine-crease {
+.shelf-plate {
+  background: rgba(250, 244, 231, 0.9);
+  border: 1px solid rgba(112, 74, 34, 0.3);
+  color: #4a341e;
   box-shadow:
-    inset -1px 0 2px rgba(0, 0, 0, 0.45),
-    1px 0 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 1px rgba(84, 52, 20, 0.14),
+    0 1px 0 rgba(255, 248, 232, 0.36);
+}
+
+.dark .shelf-plate {
+  background: rgba(8, 13, 24, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  color: #93a4be;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(148, 197, 255, 0.07);
+}
+
+/* ===== Hardcover Book 3D Volume ===== */
+
+.book-slot {
+  perspective: 950px;
+}
+
+.book-volume {
+  transform-style: preserve-3d;
+  transform-origin: 10% 88%;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    2px 0 0 #efe7d5,
+    3px 0 0 #d4c8ae,
+    4px 1px 0 #eae1ce,
+    5px 1px 0 #c2b396,
+    6px 2px 0 rgba(24, 16, 8, 0.45),
+    3px 8px 14px -4px rgba(28, 18, 10, 0.42),
+    0 2px 3px rgba(28, 18, 10, 0.28);
+}
+
+.book-volume-series {
+  box-shadow:
+    2px 0 0 #efe7d5,
+    3px 0 0 #d4c8ae,
+    4px 1px 0 #ece3d1,
+    5px 1px 0 #c5b699,
+    6px 1px 0 #e7decb,
+    7px 2px 0 #b8a789,
+    8px 2px 0 rgba(24, 16, 8, 0.5),
+    4px 9px 16px -4px rgba(28, 18, 10, 0.46),
+    0 2px 4px rgba(28, 18, 10, 0.3);
+}
+
+.book-slot:hover .book-volume {
+  transform: translateY(-7px) rotateY(-8deg) rotateX(1.5deg);
+  box-shadow:
+    2px 0 0 #f4ede0,
+    3.5px 0 0 #d8ccb3,
+    5px 1px 0 #ede5d4,
+    6.5px 2px 0 #c4b598,
+    8px 3px 0 rgba(24, 16, 8, 0.44),
+    10px 18px 26px -6px rgba(28, 18, 10, 0.44),
+    0 6px 10px -2px rgba(28, 18, 10, 0.24);
+}
+
+.book-slot:hover .book-volume-series {
+  box-shadow:
+    2px 0 0 #f4ede0,
+    3.5px 0 0 #d8ccb3,
+    5px 1px 0 #ede5d4,
+    6.5px 1.5px 0 #c4b598,
+    8px 2px 0 #e8e0ce,
+    9.5px 2.5px 0 #b8a789,
+    11px 3.5px 0 rgba(24, 16, 8, 0.48),
+    12px 20px 28px -6px rgba(28, 18, 10, 0.48),
+    0 6px 10px -2px rgba(28, 18, 10, 0.26);
+}
+
+.dark .book-volume {
+  box-shadow:
+    2px 0 0 #cdc5b5,
+    3px 0 0 #9f9786,
+    4px 1px 0 #bfb7a6,
+    5px 1px 0 #827a6b,
+    6px 2px 0 rgba(0, 0, 0, 0.68),
+    3px 10px 18px -4px rgba(0, 0, 0, 0.72),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.dark .book-volume-series {
+  box-shadow:
+    2px 0 0 #cdc5b5,
+    3px 0 0 #9f9786,
+    4px 1px 0 #c5bdb0,
+    5px 1px 0 #8a8272,
+    6px 1px 0 #b9b1a1,
+    7px 2px 0 #756e60,
+    8px 2px 0 rgba(0, 0, 0, 0.75),
+    4px 11px 20px -4px rgba(0, 0, 0, 0.76),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.dark .book-slot:hover .book-volume {
+  box-shadow:
+    2px 0 0 #d8d0c0,
+    3.5px 0 0 #a9a190,
+    5px 1px 0 #c8c0af,
+    6.5px 2px 0 #888070,
+    8px 3px 0 rgba(0, 0, 0, 0.72),
+    12px 22px 32px -6px rgba(0, 0, 0, 0.84),
+    0 6px 12px -2px rgba(0, 0, 0, 0.58);
+}
+
+.dark .book-slot:hover .book-volume-series {
+  box-shadow:
+    2px 0 0 #d8d0c0,
+    3.5px 0 0 #a9a190,
+    5px 1px 0 #c8c0af,
+    6.5px 1.5px 0 #8f8777,
+    8px 2px 0 #bfb7a7,
+    9.5px 2.5px 0 #797263,
+    11px 3.5px 0 rgba(0, 0, 0, 0.78),
+    14px 24px 34px -6px rgba(0, 0, 0, 0.88),
+    0 6px 12px -2px rgba(0, 0, 0, 0.62);
+}
+
+.book-cloth-sheen {
+  background-image:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 38%,
+      rgba(0, 0, 0, 0.2) 100%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.022) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.025) 0 1px,
+      transparent 1px 4px
+    );
+}
+
+.book-spine-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 26%,
+    rgba(0, 0, 0, 0.14) 68%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+}
+
+.book-hinge-crease {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.16) 40%,
+    rgba(255, 255, 255, 0.22) 72%,
+    transparent 100%
+  );
+}
+
+/* ===== Obi Band (腰封) ===== */
+
+.book-obi {
+  box-shadow:
+    0 -2px 5px rgba(0, 0, 0, 0.22),
+    0 2px 4px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.book-obi-default {
+  background: linear-gradient(180deg, #faf3e4 0%, #ede2cc 100%);
+  border-top: 1px solid rgba(45, 32, 16, 0.14);
+  border-bottom: 1px solid rgba(45, 32, 16, 0.2);
+  color: #2b2116;
+}
+
+.dark .book-obi-default {
+  background: linear-gradient(180deg, #d7ccb6 0%, #c3b59b 100%);
+  border-top: 1px solid rgba(255, 250, 238, 0.24);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.42);
+  color: #1f1912;
+}
+
+.book-obi-gold {
+  background: linear-gradient(105deg, #f1d98c 0%, #dfba56 50%, #c99d34 100%);
+  border-top: 1px solid rgba(255, 246, 204, 0.65);
+  border-bottom: 1px solid rgba(116, 80, 10, 0.45);
+  color: #362004;
+}
+
+.book-obi-silver {
+  background: linear-gradient(105deg, #edf2f7 0%, #d4dde7 52%, #bcc8d6 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(71, 85, 105, 0.4);
+  color: #1e293b;
+}
+
+.book-obi-bronze {
+  background: linear-gradient(105deg, #eac6a9 0%, #d6a27b 52%, #bd8359 100%);
+  border-top: 1px solid rgba(255, 236, 218, 0.6);
+  border-bottom: 1px solid rgba(112, 56, 20, 0.45);
+  color: #361907;
+}
+
+/* ===== Silk Bookmark Ribbon (已读丝带) ===== */
+
+.book-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  background: linear-gradient(180deg, #fbf4e1 0%, #ebd6a2 58%, #d8b975 100%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
+}
+
+.dark .book-ribbon {
+  background: linear-gradient(180deg, #f4e2b3 0%, #dcba6b 60%, #c1973c 100%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-volume {
+    transition: box-shadow 150ms ease;
+  }
+
+  .book-slot:hover .book-volume {
+    transform: translateY(-2px);
+  }
 }

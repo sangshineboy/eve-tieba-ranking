@@ -14,8 +14,8 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { BookCard } from './components/BookCard'
 import { BookDetailModal } from './components/BookDetailModal'
+import { BookshelfGrid } from './components/BookshelfGrid'
 import { CompactRow } from './components/CompactRow'
 import { SiteFooter } from './components/SiteFooter'
 import { CATEGORY_META, SORT_OPTIONS, type SortKey } from './constants'
@@ -306,6 +306,25 @@ export default function App() {
     setActiveModal({ story, mode: 'browse' })
   }, [])
 
+  const handleCloseModal = useCallback(() => {
+    setActiveModal(null)
+  }, [])
+
+  const handleDockedCategoryChange = useCallback((nextCategory: 'all' | StoryCategory) => {
+    setCategoryFilter(nextCategory)
+    const header = headerRef.current
+    const filters = filterRef.current
+    if (!header || !filters) return
+    const threshold =
+      window.scrollY +
+      filters.getBoundingClientRect().bottom -
+      (header.getBoundingClientRect().bottom + LAYOUT_DOCK_GAP)
+    const targetY = Math.max(0, Math.ceil(threshold) + 2)
+    if (window.scrollY > targetY + 40) {
+      window.scrollTo({ top: targetY, behavior: 'smooth' })
+    }
+  }, [])
+
   const filteredStories = useMemo(() => {
     if (!payload) return []
     const q = query.trim().toLowerCase()
@@ -408,6 +427,7 @@ export default function App() {
   }
 
   const hasActiveFilters = forumFilter !== 'all' || categoryFilter !== 'all' || onlyUnread || Boolean(query)
+  const isMainRanking = sortBy === 'heat' && !hasActiveFilters
 
   const rankingControls = (
     <>
@@ -416,22 +436,26 @@ export default function App() {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          className="h-[34px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-0 text-xs leading-none font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
+          className="h-[34px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 sm:px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
           aria-label="选择排序方式"
         >
           {SORT_OPTIONS.map((option) => (
-            <option key={option.key} value={option.key}>
+            <option
+              key={option.key}
+              value={option.key}
+              className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
+            >
               {option.label}
             </option>
           ))}
         </select>
       </label>
 
-      <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+      <div className="inline-flex shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
         <button
           type="button"
           onClick={() => setViewMode('shelf')}
-          className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-1.5 sm:px-2 text-xs font-medium transition-colors cursor-pointer ${
             viewMode === 'shelf'
               ? 'bg-[var(--accent-primary)] text-white'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -445,7 +469,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setViewMode('list')}
-          className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors cursor-pointer ${
+          className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-1.5 sm:px-2 text-xs font-medium transition-colors cursor-pointer ${
             viewMode === 'list'
               ? 'bg-[var(--accent-primary)] text-white'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -736,20 +760,46 @@ export default function App() {
                   '综合热度 = 回复 × 12 + 点赞 × 5 + 收藏 × 18 + 浏览 × 0.08'}
               </div>
               <p>
-                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看完整剧情梗概、时间线与四项热度构成，或直接点书封右下角「原帖」跳往百度贴吧。
+                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看完整剧情梗概、时间线与四项热度构成，或直接点书架搁板「原帖」跳往百度贴吧。
               </p>
             </div>
           )}
         </section>
 
-        {/* Floating Sort / View Controls */}
+        {/* Floating Category / Sort / View Controls */}
         {dockedLayoutTop !== null && (
           <div
             role="group"
-            aria-label="悬浮排序与书架视图"
+            aria-label="悬浮题材筛选、排序与书架视图"
             style={{ top: dockedLayoutTop }}
-            className="fixed right-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1.5 shadow-lg backdrop-blur-xs"
+            className="fixed right-2.5 sm:right-3 z-20 flex max-w-[calc(100%-1.25rem)] sm:max-w-[calc(100%-1.5rem)] items-center gap-1 sm:gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1 sm:p-1.5 shadow-lg backdrop-blur-xs"
           >
+            <label className="inline-flex min-w-0 shrink items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span className="hidden sm:inline shrink-0">题材</span>
+              <select
+                value={categoryFilter}
+                onChange={(e) => handleDockedCategoryChange(e.target.value as 'all' | StoryCategory)}
+                className={`h-[34px] max-w-[106px] sm:max-w-none rounded-lg border px-1.5 sm:px-2.5 text-xs font-medium focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer ${
+                  categoryFilter !== 'all'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
+                }`}
+                aria-label="选择题材分类"
+              >
+                <option value="all" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                  全部题材
+                </option>
+                {(Object.keys(CATEGORY_META) as StoryCategory[]).map((cat) => (
+                  <option
+                    key={cat}
+                    value={cat}
+                    className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                  >
+                    {CATEGORY_META[cat].label}
+                  </option>
+                ))}
+              </select>
+            </label>
             {rankingControls}
           </div>
         )}
@@ -760,7 +810,7 @@ export default function App() {
             <span className="tabular-nums">
               共 <strong className="text-[var(--text-primary)]">{filteredStories.length}</strong> 本
               · 按{SORT_OPTIONS.find((o) => o.key === sortBy)?.label}
-              <span className="hidden sm:inline"> · 点击书封翻看完整梗概，或点右下角直达原帖</span>
+              <span className="hidden sm:inline"> · 点击书封翻看完整梗概，或点搁板「原帖」直达贴吧</span>
             </span>
             {hasActiveFilters && (
               <button
@@ -783,12 +833,28 @@ export default function App() {
 
         {/* Loading Skeleton */}
         {!payload && !error && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-              <div
-                key={i}
-                className="h-[232px] sm:h-[266px] animate-pulse rounded-l-[4px] rounded-r-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-              />
+          <div className="space-y-6 sm:space-y-8">
+            {[0, 1].map((row) => (
+              <div key={row}>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3.5 px-2.5 sm:gap-x-5 sm:px-5 lg:gap-x-6 lg:px-6 xl:gap-x-7">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className={`aspect-[2/3] animate-pulse rounded-l-[2px] rounded-r-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] ${
+                        i === 3
+                          ? 'hidden sm:block'
+                          : i === 4
+                            ? 'hidden lg:block'
+                            : i === 5
+                              ? 'hidden xl:block'
+                              : ''
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="bookshelf-deck mt-[-4px] w-full opacity-60" />
+                <div className="bookshelf-fascia h-8 w-full opacity-60" />
+              </div>
             ))}
           </div>
         )}
@@ -814,24 +880,16 @@ export default function App() {
 
         {/* Bookshelf Grid View */}
         {payload && filteredStories.length > 0 && viewMode === 'shelf' && (
-          <section
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7"
-            aria-label="EVE 贴吧故事书架"
-          >
-            {filteredStories.map((story, idx) => (
-              <BookCard
-                key={story.id}
-                story={story}
-                displayRank={idx + 1}
-                isRead={readSet.has(story.tid)}
-                deviceEnv={deviceEnv}
-                openMode={openMode}
-                onSelectStory={handleSelectStory}
-                onOpenTieba={handleOpenTieba}
-                onMarkRead={handleMarkRead}
-              />
-            ))}
-          </section>
+          <BookshelfGrid
+            stories={filteredStories}
+            isMainRanking={isMainRanking}
+            readSet={readSet}
+            deviceEnv={deviceEnv}
+            openMode={openMode}
+            onSelectStory={handleSelectStory}
+            onOpenTieba={handleOpenTieba}
+            onMarkRead={handleMarkRead}
+          />
         )}
 
         {/* Compact Directory List View */}
@@ -842,6 +900,7 @@ export default function App() {
                 key={story.id}
                 story={story}
                 displayRank={idx + 1}
+                isMainRanking={isMainRanking}
                 isRead={readSet.has(story.tid)}
                 deviceEnv={deviceEnv}
                 openMode={openMode}
@@ -873,7 +932,7 @@ export default function App() {
         hasNext={activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1}
         deviceEnv={deviceEnv}
         openMode={openMode}
-        onClose={() => setActiveModal(null)}
+        onClose={handleCloseModal}
         onPrev={handleModalPrev}
         onNext={handleModalNext}
         onRandomNext={pickRandomStory}

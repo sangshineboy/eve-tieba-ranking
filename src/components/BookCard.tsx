@@ -1,30 +1,27 @@
-import type { MouseEvent } from 'react'
-import { Check, ExternalLink, Flame, Layers, Smartphone } from 'lucide-react'
+import { Check, Flame, Layers } from 'lucide-react'
 import { CATEGORY_META, formatCompactNumber, splitBookTitle } from '../constants'
 import type { StoryCategory, StoryItem } from '../types'
-import {
-  getTiebaWebUrl,
-  shouldAttemptTiebaApp,
-  type DeviceEnv,
-  type LinkOpenMode,
-} from '../utils/tiebaLink'
 
 interface BookCardProps {
   story: StoryItem
   displayRank: number
+  isMainRanking: boolean
   isRead: boolean
-  deviceEnv: DeviceEnv
-  openMode: LinkOpenMode
   onSelectStory: (story: StoryItem) => void
-  onOpenTieba: (tid: number, event?: MouseEvent<HTMLAnchorElement>, storyTid?: number) => void
-  onMarkRead: (storyTid: number) => void
 }
 
-function getRankStampClass(rank: number): string {
-  if (rank === 1) return 'bg-amber-500 text-white shadow-2xs'
-  if (rank === 2) return 'bg-slate-500 text-white shadow-2xs'
-  if (rank === 3) return 'bg-orange-700 text-white shadow-2xs'
-  return 'text-[var(--text-muted)]'
+function getObiClass(rank: number, isMainRanking: boolean): string {
+  if (isMainRanking) {
+    if (rank === 1) return 'book-obi-gold'
+    if (rank === 2) return 'book-obi-silver'
+    if (rank === 3) return 'book-obi-bronze'
+  }
+  return 'book-obi-default'
+}
+
+function getObiFlameClass(rank: number, isMainRanking: boolean): string {
+  if (isMainRanking && rank <= 3) return 'opacity-80'
+  return 'text-amber-700 dark:text-amber-900'
 }
 
 function CoverMotif({ category }: { category: StoryCategory }) {
@@ -35,7 +32,7 @@ function CoverMotif({ category }: { category: StoryCategory }) {
           aria-hidden="true"
           viewBox="0 0 120 120"
           fill="none"
-          className="pointer-events-none absolute -right-6 -bottom-6 h-32 w-32 opacity-[0.07] dark:opacity-[0.11]"
+          className="pointer-events-none absolute -right-5 bottom-10 h-28 w-28 sm:h-32 sm:w-32 opacity-[0.1]"
         >
           <circle cx="64" cy="64" r="46" stroke="currentColor" strokeWidth="1.2" />
           <circle cx="64" cy="64" r="31" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
@@ -49,7 +46,7 @@ function CoverMotif({ category }: { category: StoryCategory }) {
           aria-hidden="true"
           viewBox="0 0 120 120"
           fill="none"
-          className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 opacity-[0.07] dark:opacity-[0.11]"
+          className="pointer-events-none absolute -right-4 bottom-10 h-28 w-28 sm:h-32 sm:w-32 opacity-[0.1]"
         >
           <polygon points="60,12 104,36 104,84 60,108 16,84 16,36" stroke="currentColor" strokeWidth="1.2" />
           <line x1="60" y1="22" x2="60" y2="98" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
@@ -63,7 +60,7 @@ function CoverMotif({ category }: { category: StoryCategory }) {
           aria-hidden="true"
           viewBox="0 0 120 120"
           fill="none"
-          className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 opacity-[0.07] dark:opacity-[0.11]"
+          className="pointer-events-none absolute -right-4 bottom-10 h-28 w-28 sm:h-32 sm:w-32 opacity-[0.1]"
         >
           <path d="M14 94 L42 66 L66 74 L98 28" stroke="currentColor" strokeWidth="1.4" />
           <circle cx="42" cy="66" r="3.5" fill="currentColor" />
@@ -78,7 +75,7 @@ function CoverMotif({ category }: { category: StoryCategory }) {
           aria-hidden="true"
           viewBox="0 0 120 120"
           fill="none"
-          className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 opacity-[0.07] dark:opacity-[0.11]"
+          className="pointer-events-none absolute -right-4 bottom-10 h-28 w-28 sm:h-32 sm:w-32 opacity-[0.1]"
         >
           <path d="M16 74 Q42 36 68 62 T110 42" stroke="currentColor" strokeWidth="1.4" />
           <path d="M16 90 Q46 56 72 78 T110 60" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
@@ -92,7 +89,7 @@ function CoverMotif({ category }: { category: StoryCategory }) {
           aria-hidden="true"
           viewBox="0 0 120 120"
           fill="none"
-          className="pointer-events-none absolute -right-5 -bottom-5 h-32 w-32 opacity-[0.07] dark:opacity-[0.11]"
+          className="pointer-events-none absolute -right-4 bottom-10 h-28 w-28 sm:h-32 sm:w-32 opacity-[0.1]"
         >
           <circle cx="30" cy="78" r="2.5" fill="currentColor" />
           <circle cx="56" cy="54" r="3.5" fill="currentColor" />
@@ -107,87 +104,103 @@ function CoverMotif({ category }: { category: StoryCategory }) {
 export function BookCard({
   story,
   displayRank,
+  isMainRanking,
   isRead,
-  deviceEnv,
-  openMode,
   onSelectStory,
-  onOpenTieba,
-  onMarkRead,
 }: BookCardProps) {
   const catMeta = CATEGORY_META[story.category]
   const { main, sub } = splitBookTitle(story)
-  const useAppLabel = shouldAttemptTiebaApp(openMode, deviceEnv)
   const shortForum = story.forum === 'eve欧服' ? '欧服吧' : 'EVE 吧'
+  const obiClass = getObiClass(displayRank, isMainRanking)
+  const rankLabel = isMainRanking
+    ? `No.${String(displayRank).padStart(2, '0')}`
+    : `总 #${story.rank}`
+  const rankTitle = isMainRanking
+    ? `总榜第 ${story.rank} 名`
+    : `总榜第 ${story.rank} 名（当前列表第 ${displayRank} 位）`
 
   return (
-    <article className={`group flex flex-col min-w-0 ${isRead ? 'opacity-75 hover:opacity-100 transition-opacity' : ''}`}>
-      {/* Hardcover Book Cover */}
+    <article className="book-slot group relative flex min-w-0 flex-col">
       <button
         type="button"
         onClick={() => onSelectStory(story)}
-        className={`book-cover relative flex h-[232px] sm:h-[266px] w-full overflow-hidden rounded-l-[4px] rounded-r-xl border text-left transition-all duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] cursor-pointer ${catMeta.coverClass}`}
-        aria-label={`翻看《${story.displayTitle}》详情`}
+        className={`book-volume ${
+          story.format === 'series' ? 'book-volume-series' : ''
+        } relative aspect-[2/3] w-full rounded-l-[2px] rounded-r-[4px] border text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] cursor-pointer ${catMeta.coverClass}`}
+        aria-label={`翻看《${story.displayTitle}》详情${isRead ? '（已读）' : ''}`}
       >
-        {/* Left Binding Spine */}
-        <span
-          aria-hidden="true"
-          className={`book-spine-crease w-2 sm:w-2.5 shrink-0 ${catMeta.spineClass}`}
-        />
+        {/* Silk Bookmark Ribbon for Read Stories (pokes above top cover edge) */}
+        {isRead && (
+          <span
+            className="book-ribbon pointer-events-none absolute -top-[6px] right-1.5 sm:right-2.5 z-30 flex h-[24px] w-[14px] sm:h-[28px] sm:w-[16px] items-start justify-center pt-[4px] sm:pt-[5px]"
+            title="已读"
+            aria-hidden="true"
+          >
+            <Check className="h-2.5 w-2.5 text-[#5c3d0c] stroke-[3.2]" />
+          </span>
+        )}
 
-        {/* Cover Surface */}
-        <div className={`relative flex min-w-0 flex-1 flex-col px-2.5 py-2.5 sm:px-4 sm:py-3.5 ${catMeta.accentTextClass}`}>
-          <CoverMotif category={story.category} />
-
-          {/* Faint Year Watermark */}
+        {/* Inner Clipped Hardcover Surface */}
+        <div className={`relative flex h-full w-full flex-col overflow-hidden rounded-l-[1px] rounded-r-[3px] ${catMeta.foilTextClass}`}>
+          {/* Deeper Left Binding Cloth Strip */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 bottom-7 select-none font-mono text-3xl sm:text-4xl font-black tracking-tighter opacity-[0.06] dark:opacity-[0.09] tabular-nums"
+            className={`pointer-events-none absolute inset-y-0 left-0 w-[10px] sm:w-[13px] ${catMeta.bookSpineClass}`}
+          />
+
+          {/* Woven Cloth Sheen & Directional Lighting */}
+          <span
+            aria-hidden="true"
+            className="book-cloth-sheen pointer-events-none absolute inset-0"
+          />
+
+          {/* Embossed Foil Inner Hairline Frame */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-[6px] right-[6px] bottom-[6px] left-[16px] sm:top-[8px] sm:right-[8px] sm:bottom-[8px] sm:left-[20px] rounded-[1px] border ${catMeta.frameClass}`}
+          />
+
+          {/* Subtle Category Emblem */}
+          <CoverMotif category={story.category} />
+
+          {/* Subtle Year Imprint */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 bottom-12 sm:right-3.5 sm:bottom-14 select-none font-mono text-2xl sm:text-3xl font-black tracking-tighter opacity-[0.08] tabular-nums"
           >
             {story.year}
           </span>
 
-          {/* Cover Top Ribbon */}
-          <div className="relative z-10 flex items-center justify-between gap-1">
-            <span
-              className={`tabular-nums inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none ${getRankStampClass(
-                displayRank,
-              )}`}
-              title={`当前第 ${displayRank} 位（总榜 #${story.rank}）`}
-            >
-              No.{String(displayRank).padStart(2, '0')}
-            </span>
-
-            <div className="flex items-center gap-1 min-w-0">
+          {/* Top Colophon / Imprint Line */}
+          <div
+            className={`relative z-10 flex items-center justify-between gap-1.5 pl-[18px] pt-2.5 sm:pl-[23px] sm:pt-3.5 text-[10px] sm:text-[11px] leading-none tracking-wide ${
+              isRead ? 'pr-[28px] sm:pr-[34px]' : 'pr-3 sm:pr-4'
+            }`}
+          >
+            <span className="truncate font-medium opacity-85">{catMeta.shortLabel}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 opacity-80">
               {story.format === 'series' && (
                 <span
-                  className={`inline-flex shrink-0 items-center gap-0.5 rounded border px-1 py-0.5 text-[10px] font-semibold leading-none ${catMeta.sealClass}`}
+                  className="inline-flex items-center gap-0.5 font-semibold"
                   title="多帖合辑"
                 >
-                  <Layers className="h-2.5 w-2.5 shrink-0" />
+                  <Layers className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline">合辑</span>
                 </span>
               )}
-              <span
-                className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none ${catMeta.sealClass}`}
-              >
-                {shortForum}
-              </span>
-              {isRead && (
-                <span
-                  className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500"
-                  title="已读"
-                  aria-label="已读"
-                >
-                  <Check className="h-2.5 w-2.5 stroke-[3]" />
+              {story.format === 'series' && (
+                <span aria-hidden="true" className="hidden sm:inline opacity-45">
+                  ·
                 </span>
               )}
-            </div>
+              <span className="whitespace-nowrap">{shortForum}</span>
+            </span>
           </div>
 
-          {/* Center Book Title + Subtitle */}
-          <div className="relative z-10 flex flex-1 flex-col justify-center py-2">
+          {/* Center Serif Book Title + Subtitle */}
+          <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-center pl-[18px] pr-3 py-1.5 sm:pl-[23px] sm:pr-4 sm:py-2.5">
             <h2
-              className="text-[14px] sm:text-[16px] font-bold leading-[1.38] tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-3 break-words"
+              className={`font-book text-[14px] sm:text-[16px] lg:text-[16.5px] font-bold leading-[1.38] tracking-[0.015em] ${catMeta.titleTextClass} line-clamp-3 break-words`}
               title={story.displayTitle}
             >
               {main}
@@ -197,10 +210,10 @@ export function BookCard({
               <>
                 <span
                   aria-hidden="true"
-                  className={`mt-2 sm:mt-2.5 block h-[2px] w-6 rounded-full ${catMeta.ruleClass}`}
+                  className={`mt-2 sm:mt-2.5 block h-[1px] w-7 rounded-full ${catMeta.ruleClass}`}
                 />
                 <p
-                  className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs leading-[1.45] text-[var(--text-secondary)] line-clamp-2 break-words"
+                  className={`mt-1.5 sm:mt-2 text-[11px] sm:text-[12px] leading-[1.45] ${catMeta.subTextClass} opacity-90 line-clamp-2 break-words`}
                   title={sub}
                 >
                   {sub}
@@ -209,44 +222,39 @@ export function BookCard({
             )}
           </div>
 
-          {/* Cover Footer */}
-          <div className="relative z-10 flex items-center justify-between gap-1.5 border-t border-current/10 pt-2 text-[11px]">
-            <span className="truncate font-medium opacity-85">{catMeta.shortLabel}</span>
+          {/* Wrapped Paper Obi Band (腰封：排位 + 综合热度) */}
+          <div
+            className={`book-obi relative z-10 mb-2 sm:mb-2.5 flex shrink-0 items-center justify-between gap-1 pl-[18px] pr-2.5 py-1.5 sm:pl-[23px] sm:pr-3.5 sm:py-2 ${obiClass}`}
+          >
             <span
-              className="tabular-nums inline-flex shrink-0 items-center gap-0.5 font-semibold"
+              className="tabular-nums font-mono text-[11px] sm:text-xs font-extrabold tracking-tight leading-none whitespace-nowrap"
+              title={rankTitle}
+            >
+              {rankLabel}
+            </span>
+            <span
+              className="tabular-nums inline-flex shrink-0 items-center gap-0.5 text-[11px] sm:text-xs font-bold leading-none whitespace-nowrap"
               title={`综合热度 ${story.heatScore.toLocaleString('zh-CN')}`}
             >
-              <Flame className="h-3 w-3 shrink-0" />
-              {formatCompactNumber(story.heatScore)}
+              <Flame
+                aria-hidden="true"
+                className={`h-3 w-3 shrink-0 ${getObiFlameClass(displayRank, isMainRanking)}`}
+              />
+              <span>{formatCompactNumber(story.heatScore)}</span>
             </span>
           </div>
+
+          {/* Full-Height Curved Spine Lighting & French-Groove Crease (wraps over obi too) */}
+          <span
+            aria-hidden="true"
+            className="book-spine-overlay pointer-events-none absolute inset-y-0 left-0 z-20 w-[10px] sm:w-[13px]"
+          />
+          <span
+            aria-hidden="true"
+            className="book-hinge-crease pointer-events-none absolute inset-y-0 left-[10px] sm:left-[13px] z-20 w-[4px] sm:w-[5px]"
+          />
         </div>
       </button>
-
-      {/* Minimal Shelf Ledge Meta + Direct Tieba Link */}
-      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-muted)]">
-        <span className="tabular-nums truncate" title={`发帖日期：${story.createDate} · 楼主：${story.author}`}>
-          {story.createDate}
-        </span>
-        <a
-          href={getTiebaWebUrl(story.tid)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => onOpenTieba(story.tid, e, story.tid)}
-          onAuxClick={(e) => {
-            if (e.button === 1) onMarkRead(story.tid)
-          }}
-          className="inline-flex shrink-0 items-center gap-0.5 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors whitespace-nowrap"
-          title={useAppLabel ? '使用贴吧 App 阅读原帖' : '前往百度贴吧阅读原帖'}
-        >
-          <span>原帖</span>
-          {useAppLabel ? (
-            <Smartphone className="h-3 w-3 shrink-0" />
-          ) : (
-            <ExternalLink className="h-3 w-3 shrink-0" />
-          )}
-        </a>
-      </div>
     </article>
   )
 }

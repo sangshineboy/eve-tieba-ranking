@@ -21,6 +21,7 @@ import {
 interface CompactRowProps {
   story: StoryItem
   displayRank: number
+  isMainRanking: boolean
   isRead: boolean
   deviceEnv: DeviceEnv
   openMode: LinkOpenMode
@@ -32,6 +33,7 @@ interface CompactRowProps {
 export function CompactRow({
   story,
   displayRank,
+  isMainRanking,
   isRead,
   deviceEnv,
   openMode,
@@ -53,12 +55,18 @@ export function CompactRow({
       <div className="flex items-center gap-2 shrink-0">
         <span aria-hidden="true" className={`h-6 w-1 rounded-full ${catMeta.spineClass}`} />
         <span
-          className={`tabular-nums w-7 text-center font-mono text-xs sm:text-sm font-bold ${
-            displayRank <= 3 ? 'text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'
+          className={`tabular-nums w-8 text-center font-mono text-xs sm:text-sm font-bold ${
+            isMainRanking && displayRank <= 3
+              ? 'text-[var(--accent-primary)]'
+              : 'text-[var(--text-muted)]'
           }`}
-          title={`当前第 ${displayRank} 位（总榜 #${story.rank}）`}
+          title={
+            isMainRanking
+              ? `总榜第 ${story.rank} 名`
+              : `总榜第 ${story.rank} 名（当前列表第 ${displayRank} 位）`
+          }
         >
-          {String(displayRank).padStart(2, '0')}
+          {isMainRanking ? String(displayRank).padStart(2, '0') : `#${story.rank}`}
         </span>
       </div>
 

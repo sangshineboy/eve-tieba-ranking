@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import {
   Bookmark,
   BookOpen,
@@ -67,10 +67,23 @@ export function BookDetailModal({
   onSelectTag,
 }: BookDetailModalProps) {
   const [showBreakdown, setShowBreakdown] = useState(false)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const isOpen = story !== null
 
   useEffect(() => {
     setShowBreakdown(false)
   }, [story?.tid])
+
+  useEffect(() => {
+    if (!isOpen) return
+    previousFocusRef.current = document.activeElement as HTMLElement | null
+    closeButtonRef.current?.focus()
+    return () => {
+      previousFocusRef.current?.focus()
+      previousFocusRef.current = null
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (!story) return
@@ -127,6 +140,7 @@ export function BookDetailModal({
             </span>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
@@ -161,7 +175,7 @@ export function BookDetailModal({
 
           {/* Full Unclipped Title + Original Title + Author/Date */}
           <div>
-            <h2 className="text-lg sm:text-xl font-bold leading-snug tracking-tight text-[var(--text-primary)] break-words">
+            <h2 className="font-book text-lg sm:text-xl font-bold leading-snug tracking-tight text-[var(--text-primary)] break-words">
               {story.displayTitle}
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)]">
