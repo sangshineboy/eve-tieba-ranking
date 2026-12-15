@@ -65,9 +65,10 @@ function SiteVersion() {
 interface SiteFooterProps {
   site?: RankingPayload['site']
   onShowFormula: () => void
+  onShowWelcome: () => void
 }
 
-export function SiteFooter({ site, onShowFormula }: SiteFooterProps) {
+export function SiteFooter({ site, onShowFormula, onShowWelcome }: SiteFooterProps) {
   const friendLinksDialog = useRef<HTMLDialogElement>(null)
   const siteName = site?.name ?? 'EVE 贴吧榜'
   const siteEn = site?.siteEn ?? 'EVE Tieba Ranking'
@@ -96,6 +97,13 @@ export function SiteFooter({ site, onShowFormula }: SiteFooterProps) {
           </div>
 
           <div className="flex flex-wrap md:justify-end items-center gap-x-4 sm:gap-x-5 gap-y-2 font-medium text-[var(--text-secondary)]">
+            <button
+              type="button"
+              onClick={onShowWelcome}
+              className="cursor-pointer hover:text-[var(--accent-primary)] transition-colors"
+            >
+              入馆须知
+            </button>
             <button
               type="button"
               onClick={onShowFormula}

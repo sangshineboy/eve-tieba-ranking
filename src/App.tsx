@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
+  ArrowUp,
   BookOpen,
   Dices,
   ExternalLink,
@@ -11,31 +12,52 @@ import {
   Moon,
   Search,
   Smartphone,
+  Star,
   Sun,
   X,
 } from 'lucide-react'
-import { BookDetailModal } from './components/BookDetailModal'
+import {
+  BookDetailModal,
+  type BookModalTransition,
+  type BookOpenOrigin,
+} from './components/BookDetailModal'
 import { BookshelfGrid } from './components/BookshelfGrid'
 import { CompactRow } from './components/CompactRow'
 import { SiteFooter } from './components/SiteFooter'
+import { WelcomeNoticeModal } from './components/WelcomeNoticeModal'
 import { CATEGORY_META, SORT_OPTIONS, type SortKey } from './constants'
 import type { ForumKey, RankingPayload, StoryCategory, StoryItem } from './types'
 import {
   detectDeviceEnv,
   getTiebaWebUrl,
-  openTiebaThread,
   shouldAttemptTiebaApp,
+  watchTiebaAppLaunch,
   type LinkOpenMode,
 } from './utils/tiebaLink'
 
 type ViewMode = 'shelf' | 'list'
 type ThemeMode = 'light' | 'dark'
-type ActiveModal = { story: StoryItem; mode: 'browse' | 'random' } | null
+type ActiveModal = {
+  story: StoryItem
+  previousStory?: StoryItem
+  previousDisplayRank?: number
+  mode: 'browse' | 'random'
+  origin?: BookOpenOrigin
+  transition: BookModalTransition
+  nonce: number
+} | null
+
+type ToastState = {
+  message: string
+  fallbackTid?: number
+} | null
 
 const LS_THEME = 'eve-tieba-theme'
 const LS_VIEW = 'eve-tieba-view'
 const LS_OPEN_MODE = 'eve-tieba-open-mode'
 const LS_READ_TIDS = 'eve-tieba-read-tids'
+const LS_FAVORITE_TIDS = 'eve-tieba-favorite-tids'
+const LS_WELCOME_ACK = 'eve-tieba-welcome-ack-v1'
 const LAYOUT_DOCK_GAP = 8
 
 function readLocalStorage<T>(
@@ -78,6 +100,10 @@ function parseReadTids(value: unknown): number[] | null {
   return [...seen]
 }
 
+function parseBool(value: unknown): boolean | null {
+  return typeof value === 'boolean' ? value : null
+}
+
 function compareByHeat(a: StoryItem, b: StoryItem): number {
   if (b.heatScore !== a.heatScore) return b.heatScore - a.heatScore
   if (b.metrics.reply_num !== a.metrics.reply_num) return b.metrics.reply_num - a.metrics.reply_num
@@ -101,24 +127,34 @@ export default function App() {
   const [readTids, setReadTids] = useState<number[]>(() =>
     readLocalStorage<number[]>(LS_READ_TIDS, [], parseReadTids),
   )
+  const [favoriteTids, setFavoriteTids] = useState<number[]>(() =>
+    readLocalStorage<number[]>(LS_FAVORITE_TIDS, [], parseReadTids),
+  )
 
   const [forumFilter, setForumFilter] = useState<'all' | ForumKey>('all')
   const [categoryFilter, setCategoryFilter] = useState<'all' | StoryCategory>('all')
   const [sortBy, setSortBy] = useState<SortKey>('heat')
   const [onlyUnread, setOnlyUnread] = useState(false)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [query, setQuery] = useState('')
   const [showGuide, setShowGuide] = useState(false)
   const [activeModal, setActiveModal] = useState<ActiveModal>(null)
-  const [toast, setToast] = useState<string>('')
+  const [toast, setToast] = useState<ToastState>(null)
   const [dockedLayoutTop, setDockedLayoutTop] = useState<number | null>(null)
+  const [showBackToTop, setShowBackToTop] = useState(false)
+  const [showWelcomeNotice, setShowWelcomeNotice] = useState<boolean>(
+    () => !readLocalStorage<boolean>(LS_WELCOME_ACK, false, parseBool),
+  )
 
   const headerRef = useRef<HTMLElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const filterRef = useRef<HTMLElement>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
+  const modalNonceRef = useRef(0)
   const deviceEnv = useMemo(() => detectDeviceEnv(), [])
   const readSet = useMemo(() => new Set(readTids), [readTids])
+  const favoriteSet = useMemo(() => new Set(favoriteTids), [favoriteTids])
 
   useEffect(() => {
     const header = headerRef.current
@@ -127,12 +163,19 @@ export default function App() {
     if (!header || !main || !filters) return
 
     let currentTop: number | null = null
+    let currentBackToTop = false
     const updateDock = () => {
       const top = header.getBoundingClientRect().bottom + LAYOUT_DOCK_GAP
       const nextTop = filters.getBoundingClientRect().bottom <= top ? top : null
-      if (nextTop === currentTop) return
-      currentTop = nextTop
-      setDockedLayoutTop(nextTop)
+      if (nextTop !== currentTop) {
+        currentTop = nextTop
+        setDockedLayoutTop(nextTop)
+      }
+      const nextBackToTop = window.scrollY > 360
+      if (nextBackToTop !== currentBackToTop) {
+        currentBackToTop = nextBackToTop
+        setShowBackToTop(nextBackToTop)
+      }
     }
 
     updateDock()
@@ -149,14 +192,31 @@ export default function App() {
     }
   }, [])
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg)
+  const handleDismissWelcome = useCallback(() => {
+    setShowWelcomeNotice(false)
+    try {
+      window.localStorage.setItem(LS_WELCOME_ACK, JSON.stringify(true))
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
+
+  const handleBackToTop = useCallback(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+  }, [])
+
+  const showToast = useCallback((msg: string, options?: { fallbackTid?: number; durationMs?: number }) => {
+    setToast({ message: msg, fallbackTid: options?.fallbackTid })
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current)
     }
+    const duration = options?.durationMs ?? (options?.fallbackTid ? 6500 : 2600)
     toastTimerRef.current = window.setTimeout(() => {
-      setToast('')
-    }, 2600)
+      setToast(null)
+    }, duration)
   }, [])
 
   // Fetch ranking data
@@ -214,6 +274,14 @@ export default function App() {
     }
   }, [readTids])
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LS_FAVORITE_TIDS, JSON.stringify(favoriteTids))
+    } catch {
+      // ignore
+    }
+  }, [favoriteTids])
+
   // Keyboard shortcut '/' to focus search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -235,7 +303,7 @@ export default function App() {
     (tid: number, event?: MouseEvent<HTMLAnchorElement>, storyTid?: number) => {
       handleMarkRead(storyTid ?? tid)
 
-      // 组合键或非左键点击，交给浏览器原生 <a> 打开行为
+      // 组合键或非左键点击，直接交给浏览器原生 <a> 行为
       if (
         event &&
         (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
@@ -243,26 +311,24 @@ export default function App() {
         return
       }
 
+      // 移动端原生 <a href="intent://..."> 或 <a href="com.baidu.tieba://..."> 直接触发，
+      // 严禁 preventDefault() 与强制超时跳转，以免被 Chrome 拦截或把用户送进贴吧 H5 下载页
       if (shouldAttemptTiebaApp(openMode, deviceEnv)) {
-        event?.preventDefault()
-        openTiebaThread(tid, {
-          mode: openMode,
-          onStatus: showToast,
+        watchTiebaAppLaunch({
+          onStatus: (msg) => showToast(msg),
+          onStillHere: () => {
+            showToast('未自动打开贴吧 App？', { fallbackTid: tid, durationMs: 7000 })
+          },
         })
         return
       }
 
-      if (event) {
-        if (deviceEnv.isMobile && deviceEnv.isInAppBrowser && openMode === 'auto') {
-          showToast('内置浏览器不支持直接唤端，已为你打开贴吧移动页')
-        }
-        return
+      if (deviceEnv.isMobile && deviceEnv.isInAppBrowser && openMode === 'auto') {
+        showToast('内置浏览器不支持直唤贴吧 App，若提示下载可复制链接', {
+          fallbackTid: tid,
+          durationMs: 5500,
+        })
       }
-
-      openTiebaThread(tid, {
-        mode: openMode,
-        onStatus: showToast,
-      })
     },
     [deviceEnv, handleMarkRead, openMode, showToast],
   )
@@ -297,13 +363,31 @@ export default function App() {
     )
   }, [])
 
+  const handleToggleFavorite = useCallback(
+    (tid: number) => {
+      const removing = favoriteSet.has(tid)
+      setFavoriteTids((prev) =>
+        prev.includes(tid) ? prev.filter((id) => id !== tid) : [...prev, tid],
+      )
+      showToast(removing ? '已取消收藏' : '已收藏到「我的收藏」')
+    },
+    [favoriteSet, showToast],
+  )
+
   const handleSelectTag = useCallback((tag: string) => {
     setQuery(tag)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  const handleSelectStory = useCallback((story: StoryItem) => {
-    setActiveModal({ story, mode: 'browse' })
+  const handleSelectStory = useCallback((story: StoryItem, origin?: BookOpenOrigin) => {
+    modalNonceRef.current += 1
+    setActiveModal({
+      story,
+      mode: 'browse',
+      origin,
+      transition: 'open',
+      nonce: modalNonceRef.current,
+    })
   }, [])
 
   const handleCloseModal = useCallback(() => {
@@ -333,6 +417,7 @@ export default function App() {
       if (forumFilter !== 'all' && s.forum !== forumFilter) return false
       if (categoryFilter !== 'all' && s.category !== categoryFilter) return false
       if (onlyUnread && readSet.has(s.tid)) return false
+      if (onlyFavorites && !favoriteSet.has(s.tid)) return false
       if (q) {
         const haystack = [
           s.displayTitle,
@@ -371,12 +456,17 @@ export default function App() {
       }
     })
     return sorted
-  }, [payload, forumFilter, categoryFilter, onlyUnread, readSet, query, sortBy])
+  }, [payload, forumFilter, categoryFilter, onlyUnread, onlyFavorites, readSet, favoriteSet, query, sortBy])
 
   const readStoryCount = useMemo(() => {
     if (!payload) return 0
     return payload.stories.reduce((acc, story) => acc + (readSet.has(story.tid) ? 1 : 0), 0)
   }, [payload, readSet])
+
+  const favoriteStoryCount = useMemo(() => {
+    if (!payload) return 0
+    return payload.stories.reduce((acc, story) => acc + (favoriteSet.has(story.tid) ? 1 : 0), 0)
+  }, [payload, favoriteSet])
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 }
@@ -398,7 +488,13 @@ export default function App() {
       unreadPool.length > 0 ? unreadPool : pool.filter((s) => s.tid !== currentTid)
     const targetPool = candidates.length > 0 ? candidates : pool
     const picked = targetPool[Math.floor(Math.random() * targetPool.length)]
-    setActiveModal({ story: picked, mode: 'random' })
+    modalNonceRef.current += 1
+    setActiveModal({
+      story: picked,
+      mode: 'random',
+      transition: 'random',
+      nonce: modalNonceRef.current,
+    })
   }, [filteredStories, payload, readSet, activeModal])
 
   const activeModalIndex = useMemo(() => {
@@ -408,13 +504,29 @@ export default function App() {
 
   const handleModalPrev = useCallback(() => {
     if (activeModalIndex > 0) {
-      setActiveModal({ story: filteredStories[activeModalIndex - 1], mode: 'browse' })
+      modalNonceRef.current += 1
+      setActiveModal({
+        story: filteredStories[activeModalIndex - 1],
+        previousStory: filteredStories[activeModalIndex],
+        previousDisplayRank: activeModalIndex + 1,
+        mode: 'browse',
+        transition: 'prev',
+        nonce: modalNonceRef.current,
+      })
     }
   }, [activeModalIndex, filteredStories])
 
   const handleModalNext = useCallback(() => {
     if (activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1) {
-      setActiveModal({ story: filteredStories[activeModalIndex + 1], mode: 'browse' })
+      modalNonceRef.current += 1
+      setActiveModal({
+        story: filteredStories[activeModalIndex + 1],
+        previousStory: filteredStories[activeModalIndex],
+        previousDisplayRank: activeModalIndex + 1,
+        mode: 'browse',
+        transition: 'next',
+        nonce: modalNonceRef.current,
+      })
     }
   }, [activeModalIndex, filteredStories])
 
@@ -423,10 +535,16 @@ export default function App() {
     setCategoryFilter('all')
     setSortBy('heat')
     setOnlyUnread(false)
+    setOnlyFavorites(false)
     setQuery('')
   }
 
-  const hasActiveFilters = forumFilter !== 'all' || categoryFilter !== 'all' || onlyUnread || Boolean(query)
+  const hasActiveFilters =
+    forumFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    onlyUnread ||
+    onlyFavorites ||
+    Boolean(query)
   const isMainRanking = sortBy === 'heat' && !hasActiveFilters
 
   const rankingControls = (
@@ -685,7 +803,23 @@ export default function App() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0 text-xs text-[var(--text-muted)]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 shrink-0 text-xs text-[var(--text-muted)]">
+              <button
+                type="button"
+                onClick={() => setOnlyFavorites((v) => !v)}
+                aria-pressed={onlyFavorites}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  onlyFavorites
+                    ? 'border-rose-400 bg-rose-50 text-rose-700 dark:border-rose-400/50 dark:bg-rose-500/15 dark:text-rose-300'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-rose-300 hover:text-rose-600 dark:hover:text-rose-300'
+                }`}
+                title="只看我收藏的故事"
+              >
+                <Star className={`h-3 w-3 shrink-0 ${onlyFavorites ? 'fill-current' : ''}`} />
+                <span>我的收藏</span>
+                <span className="tabular-nums opacity-80">{favoriteStoryCount}</span>
+              </button>
+
               <label className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] cursor-pointer select-none whitespace-nowrap">
                 <input
                   type="checkbox"
@@ -863,10 +997,14 @@ export default function App() {
         {payload && filteredStories.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center space-y-2.5">
             <p className="text-sm font-medium text-[var(--text-primary)]">
-              书架上没有找到符合当前条件的故事
+              {onlyFavorites && favoriteStoryCount === 0
+                ? '还没有收藏任何故事'
+                : '书架上没有找到符合当前条件的故事'}
             </p>
             <p className="text-xs text-[var(--text-muted)]">
-              可以清空关键词、切换贴吧或取消“只看未读”再试试。
+              {onlyFavorites && favoriteStoryCount === 0
+                ? '点击书架搁板上的星标，或翻开书页点「收藏」，即可把喜欢的故事收入这里。'
+                : '可以清空关键词、切换贴吧或取消“我的收藏 / 只看未读”再试试。'}
             </p>
             <button
               type="button"
@@ -884,11 +1022,13 @@ export default function App() {
             stories={filteredStories}
             isMainRanking={isMainRanking}
             readSet={readSet}
+            favoriteSet={favoriteSet}
             deviceEnv={deviceEnv}
             openMode={openMode}
             onSelectStory={handleSelectStory}
             onOpenTieba={handleOpenTieba}
             onMarkRead={handleMarkRead}
+            onToggleFavorite={handleToggleFavorite}
           />
         )}
 
@@ -902,11 +1042,13 @@ export default function App() {
                 displayRank={idx + 1}
                 isMainRanking={isMainRanking}
                 isRead={readSet.has(story.tid)}
+                isFavorite={favoriteSet.has(story.tid)}
                 deviceEnv={deviceEnv}
                 openMode={openMode}
                 onSelectStory={handleSelectStory}
                 onOpenTieba={handleOpenTieba}
                 onMarkRead={handleMarkRead}
+                onToggleFavorite={handleToggleFavorite}
               />
             ))}
           </section>
@@ -920,14 +1062,25 @@ export default function App() {
           setShowGuide(true)
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
+        onShowWelcome={() => setShowWelcomeNotice(true)}
       />
+
+      {/* First-Visit Anti-Necroposting Welcome Notice */}
+      <WelcomeNoticeModal open={showWelcomeNotice} onDismiss={handleDismissWelcome} />
 
       {/* Unified Open-Book Detail / Random Modal */}
       <BookDetailModal
         story={activeModal?.story ?? null}
+        previousStory={activeModal?.previousStory}
+        previousDisplayRank={activeModal?.previousDisplayRank}
         displayRank={activeModalIndex >= 0 ? activeModalIndex + 1 : undefined}
+        isMainRanking={isMainRanking}
         isRead={activeModal ? readSet.has(activeModal.story.tid) : false}
+        isFavorite={activeModal ? favoriteSet.has(activeModal.story.tid) : false}
         mode={activeModal?.mode ?? 'browse'}
+        origin={activeModal?.origin}
+        transition={activeModal?.transition ?? 'open'}
+        transitionNonce={activeModal?.nonce ?? 0}
         hasPrev={activeModalIndex > 0}
         hasNext={activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1}
         deviceEnv={deviceEnv}
@@ -940,13 +1093,53 @@ export default function App() {
         onMarkRead={handleMarkRead}
         onCopyUrl={handleCopyUrl}
         onToggleRead={handleToggleRead}
+        onToggleFavorite={handleToggleFavorite}
         onSelectTag={handleSelectTag}
       />
 
+      {/* Floating Back-to-Top Button */}
+      <button
+        type="button"
+        onClick={handleBackToTop}
+        aria-label="回到顶部"
+        title="回到顶部"
+        aria-hidden={!showBackToTop}
+        tabIndex={showBackToTop ? 0 : -1}
+        className={`fixed right-3 sm:right-5 z-30 inline-flex size-10 sm:size-11 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] shadow-lg backdrop-blur-xs transition-all duration-200 hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] cursor-pointer ${
+          toast ? 'bottom-16 sm:bottom-6' : 'bottom-5 sm:bottom-6'
+        } ${
+          showBackToTop
+            ? 'opacity-100 translate-y-0'
+            : 'pointer-events-none opacity-0 translate-y-2'
+        }`}
+      >
+        <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+      </button>
+
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 max-w-[92vw] rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-xs sm:text-sm font-medium text-[var(--bg-surface)] shadow-xl text-center break-words">
-          {toast}
+        <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 max-w-[92vw] flex-wrap items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[var(--bg-surface)] shadow-xl text-center break-words">
+          <span>{toast.message}</span>
+          {toast.fallbackTid !== undefined && (
+            <div className="inline-flex items-center gap-1.5">
+              <a
+                href={getTiebaWebUrl(toast.fallbackTid)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setToast(null)}
+                className="inline-flex items-center rounded-md bg-[var(--accent-primary)] px-2 py-0.5 text-xs font-semibold text-white hover:opacity-90 whitespace-nowrap"
+              >
+                网页版
+              </a>
+              <button
+                type="button"
+                onClick={() => handleCopyUrl(toast.fallbackTid!)}
+                className="inline-flex items-center rounded-md border border-current/25 px-2 py-0.5 text-xs font-medium hover:bg-white/10 cursor-pointer whitespace-nowrap"
+              >
+                复制链接
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

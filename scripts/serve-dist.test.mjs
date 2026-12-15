@@ -5,7 +5,14 @@ import path from 'node:path'
 import test from 'node:test'
 import { isDistStale, resolveFilePath } from './serve-dist.mjs'
 import { splitBookTitle } from '../src/constants.ts'
-import { detectDeviceEnv, shouldAttemptTiebaApp } from '../src/utils/tiebaLink.ts'
+import {
+  detectDeviceEnv,
+  getTiebaAnchorProps,
+  getTiebaAndroidIntentUrl,
+  getTiebaAppSchemeUrl,
+  getTiebaWebUrl,
+  shouldAttemptTiebaApp,
+} from '../src/utils/tiebaLink.ts'
 
 test('resolveFilePath handles index, malformed URI encoding, null bytes, and traversal safely', () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'eve-tieba-serve-'))
@@ -91,7 +98,55 @@ test('detectDeviceEnv distinguishes independent QQ Browser from in-app QQ and de
 
   const desktopEnv = detectDeviceEnv(desktopUa)
   assert.equal(desktopEnv.isMobile, false)
+  assert.equal(desktopEnv.supportsAndroidIntent, false)
   assert.equal(shouldAttemptTiebaApp('auto', desktopEnv), false)
+})
+
+test('getTiebaAnchorProps selects native Android intent, iOS scheme, or web URL properly', () => {
+  const androidChromeUa =
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+  const iosSafariUa =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
+  const qqBrowserUa =
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/116.0.0.0 MQQBrowser/14.2 Mobile Safari/537.36'
+  const desktopUa =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+  const tid = 3734525806
+
+  const androidChromeEnv = detectDeviceEnv(androidChromeUa)
+  assert.equal(androidChromeEnv.supportsAndroidIntent, true)
+  const androidProps = getTiebaAnchorProps(tid, 'auto', androidChromeEnv)
+  assert.equal(androidProps.strategy, 'android-intent')
+  assert.equal(androidProps.href, getTiebaAndroidIntentUrl(tid))
+  assert.equal(androidProps.target, undefined)
+  assert.match(androidProps.href, /^intent:\/\/unidispatch\/pb\?tid=3734525806&kz=3734525806#Intent;/)
+  assert.match(androidProps.href, /scheme=com\.baidu\.tieba;package=com\.baidu\.tieba;/)
+  assert.match(androidProps.href, /S\.browser_fallback_url=https%3A%2F%2Ftieba\.baidu\.com%2Fp%2F3734525806;end$/)
+
+  const androidWebProps = getTiebaAnchorProps(tid, 'web', androidChromeEnv)
+  assert.equal(androidWebProps.strategy, 'web')
+  assert.equal(androidWebProps.href, getTiebaWebUrl(tid))
+  assert.equal(androidWebProps.target, '_blank')
+
+  const iosEnv = detectDeviceEnv(iosSafariUa)
+  assert.equal(iosEnv.supportsAndroidIntent, false)
+  const iosProps = getTiebaAnchorProps(tid, 'auto', iosEnv)
+  assert.equal(iosProps.strategy, 'scheme')
+  assert.equal(iosProps.href, getTiebaAppSchemeUrl(tid))
+  assert.equal(iosProps.target, undefined)
+
+  const qqBrowserEnv = detectDeviceEnv(qqBrowserUa)
+  assert.equal(qqBrowserEnv.supportsAndroidIntent, false)
+  const qqProps = getTiebaAnchorProps(tid, 'auto', qqBrowserEnv)
+  assert.equal(qqProps.strategy, 'scheme')
+  assert.equal(qqProps.href, getTiebaAppSchemeUrl(tid))
+
+  const desktopEnv = detectDeviceEnv(desktopUa)
+  const desktopProps = getTiebaAnchorProps(tid, 'auto', desktopEnv)
+  assert.equal(desktopProps.strategy, 'web')
+  assert.equal(desktopProps.href, getTiebaWebUrl(tid))
+  assert.equal(desktopProps.target, '_blank')
 })
 
 test('splitBookTitle splits colon, book quotes, question mark, series parens, and fallback cleanly', () => {

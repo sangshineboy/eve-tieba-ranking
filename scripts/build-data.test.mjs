@@ -142,6 +142,17 @@ test('sanitizePublicThread normalizes missing or inverted last_date to create_da
   assert.equal(normalized.collect_num, 0)
 })
 
+test('sanitizePublicThread replaces CCP acronym in public titles with EVE开发商', () => {
+  const sanitized = sanitizePublicThread({
+    tid: 3004,
+    fname: 'eve',
+    title: '【2018】CCP之行的总结',
+    create_date: '2018-08-01',
+    last_date: '2018-08-02',
+  })
+  assert.equal(sanitized.title, '【2018】EVE开发商之行的总结')
+})
+
 test('sortSnapshotEntries orders snapshots by fetched_at timestamp before filename', () => {
   const sorted = sortSnapshotEntries([
     { fileName: '2026-12-13-b.json', data: { fetched_at: '2026-12-13T21:14:44+08:00' } },

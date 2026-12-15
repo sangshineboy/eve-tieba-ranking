@@ -1,13 +1,16 @@
-import { Check, Flame, Layers } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import { Check, Flame, Layers, Star } from 'lucide-react'
 import { CATEGORY_META, formatCompactNumber, splitBookTitle } from '../constants'
 import type { StoryCategory, StoryItem } from '../types'
+import type { BookOpenOrigin } from './BookDetailModal'
 
 interface BookCardProps {
   story: StoryItem
   displayRank: number
   isMainRanking: boolean
   isRead: boolean
-  onSelectStory: (story: StoryItem) => void
+  isFavorite: boolean
+  onSelectStory: (story: StoryItem, origin?: BookOpenOrigin) => void
 }
 
 function getObiClass(rank: number, isMainRanking: boolean): string {
@@ -106,6 +109,7 @@ export function BookCard({
   displayRank,
   isMainRanking,
   isRead,
+  isFavorite,
   onSelectStory,
 }: BookCardProps) {
   const catMeta = CATEGORY_META[story.category]
@@ -119,20 +123,50 @@ export function BookCard({
     ? `总榜第 ${story.rank} 名`
     : `总榜第 ${story.rank} 名（当前列表第 ${displayRank} 位）`
 
+  const handleOpenBook = (event: MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const rawX = rect.left + rect.width / 2 - window.innerWidth / 2
+    const rawY = rect.top + rect.height / 2 - window.innerHeight / 2
+    const clamp = (val: number, max: number) => Math.max(-max, Math.min(max, val))
+    onSelectStory(story, {
+      x: Math.round(clamp(rawX * 0.32, 115)),
+      y: Math.round(clamp(rawY * 0.28, 70)),
+    })
+  }
+
+  const statusNote = [isFavorite ? '已收藏' : '', isRead ? '已读' : ''].filter(Boolean).join('、')
+  const colophonRightPad =
+    isRead && isFavorite
+      ? 'pr-[44px] sm:pr-[54px]'
+      : isRead || isFavorite
+        ? 'pr-[28px] sm:pr-[34px]'
+        : 'pr-3 sm:pr-4'
+
   return (
     <article className="book-slot group relative flex min-w-0 flex-col">
       <button
         type="button"
-        onClick={() => onSelectStory(story)}
+        onClick={handleOpenBook}
         className={`book-volume ${
           story.format === 'series' ? 'book-volume-series' : ''
         } relative aspect-[2/3] w-full rounded-l-[2px] rounded-r-[4px] border text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] cursor-pointer ${catMeta.coverClass}`}
-        aria-label={`翻看《${story.displayTitle}》详情${isRead ? '（已读）' : ''}`}
+        aria-label={`翻看《${story.displayTitle}》详情${statusNote ? `（${statusNote}）` : ''}`}
       >
-        {/* Silk Bookmark Ribbon for Read Stories (pokes above top cover edge) */}
+        {/* Silk Bookmark Ribbons (Favorite Crimson Star + Read Gold Check) */}
+        {isFavorite && (
+          <span
+            className="book-ribbon-favorite pointer-events-none absolute -top-[6px] right-1.5 sm:right-2.5 z-30 flex h-[25px] w-[14px] sm:h-[29px] sm:w-[16px] items-start justify-center pt-[4.5px] sm:pt-[5.5px]"
+            title="已收藏"
+            aria-hidden="true"
+          >
+            <Star className="h-2.5 w-2.5 fill-amber-100 text-amber-100" />
+          </span>
+        )}
         {isRead && (
           <span
-            className="book-ribbon pointer-events-none absolute -top-[6px] right-1.5 sm:right-2.5 z-30 flex h-[24px] w-[14px] sm:h-[28px] sm:w-[16px] items-start justify-center pt-[4px] sm:pt-[5px]"
+            className={`book-ribbon pointer-events-none absolute -top-[6px] z-30 flex h-[24px] w-[14px] sm:h-[28px] sm:w-[16px] items-start justify-center pt-[4px] sm:pt-[5px] ${
+              isFavorite ? 'right-[23px] sm:right-[29px]' : 'right-1.5 sm:right-2.5'
+            }`}
             title="已读"
             aria-hidden="true"
           >
@@ -173,9 +207,7 @@ export function BookCard({
 
           {/* Top Colophon / Imprint Line */}
           <div
-            className={`relative z-10 flex items-center justify-between gap-1.5 pl-[18px] pt-2.5 sm:pl-[23px] sm:pt-3.5 text-[10px] sm:text-[11px] leading-none tracking-wide ${
-              isRead ? 'pr-[28px] sm:pr-[34px]' : 'pr-3 sm:pr-4'
-            }`}
+            className={`relative z-10 flex items-center justify-between gap-1.5 pl-[18px] pt-2.5 sm:pl-[23px] sm:pt-3.5 text-[10px] sm:text-[11px] leading-none tracking-wide ${colophonRightPad}`}
           >
             <span className="truncate font-medium opacity-85">{catMeta.shortLabel}</span>
             <span className="inline-flex shrink-0 items-center gap-1 opacity-80">

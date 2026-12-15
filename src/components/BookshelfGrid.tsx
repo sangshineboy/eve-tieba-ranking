@@ -1,23 +1,26 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
-import { ExternalLink, Smartphone } from 'lucide-react'
+import { ExternalLink, Smartphone, Star } from 'lucide-react'
 import type { StoryItem } from '../types'
 import {
-  getTiebaWebUrl,
+  getTiebaAnchorProps,
   shouldAttemptTiebaApp,
   type DeviceEnv,
   type LinkOpenMode,
 } from '../utils/tiebaLink'
 import { BookCard } from './BookCard'
+import type { BookOpenOrigin } from './BookDetailModal'
 
 interface BookshelfGridProps {
   stories: StoryItem[]
   isMainRanking: boolean
   readSet: Set<number>
+  favoriteSet: Set<number>
   deviceEnv: DeviceEnv
   openMode: LinkOpenMode
-  onSelectStory: (story: StoryItem) => void
+  onSelectStory: (story: StoryItem, origin?: BookOpenOrigin) => void
   onOpenTieba: (tid: number, event?: MouseEvent<HTMLAnchorElement>, storyTid?: number) => void
   onMarkRead: (storyTid: number) => void
+  onToggleFavorite: (storyTid: number) => void
 }
 
 function getShelfColumns(): number {
@@ -61,11 +64,13 @@ export function BookshelfGrid({
   stories,
   isMainRanking,
   readSet,
+  favoriteSet,
   deviceEnv,
   openMode,
   onSelectStory,
   onOpenTieba,
   onMarkRead,
+  onToggleFavorite,
 }: BookshelfGridProps) {
   const columns = useShelfColumns()
   const useAppLabel = shouldAttemptTiebaApp(openMode, deviceEnv)
@@ -101,6 +106,7 @@ export function BookshelfGrid({
                   displayRank={displayRank}
                   isMainRanking={isMainRanking}
                   isRead={readSet.has(story.tid)}
+                  isFavorite={favoriteSet.has(story.tid)}
                   onSelectStory={onSelectStory}
                 />
               )
@@ -115,38 +121,63 @@ export function BookshelfGrid({
                 className="grid items-center gap-x-3.5 sm:gap-x-5 lg:gap-x-6 xl:gap-x-7"
                 style={gridStyle}
               >
-                {row.map((story) => (
-                  <div
-                    key={story.id}
-                    className="shelf-plate flex min-w-0 items-center justify-between gap-1.5 rounded-[3px] px-2 py-1 text-[10.5px] sm:px-2.5 sm:text-[11px] leading-none"
-                  >
-                    <span
-                      className="tabular-nums truncate font-mono opacity-85"
-                      title={`发帖日期：${story.createDate} · 楼主：${story.author}`}
+                {row.map((story) => {
+                  const linkProps = getTiebaAnchorProps(story.tid, openMode, deviceEnv)
+                  const isFavorite = favoriteSet.has(story.tid)
+                  return (
+                    <div
+                      key={story.id}
+                      className="shelf-plate flex min-w-0 items-center justify-between gap-1 sm:gap-1.5 rounded-[3px] px-1.5 py-1 text-[10.5px] sm:px-2 sm:text-[11px] leading-none"
                     >
-                      {story.createDate}
-                    </span>
-                    <a
-                      href={getTiebaWebUrl(story.tid)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => onOpenTieba(story.tid, e, story.tid)}
-                      onAuxClick={(e) => {
-                        if (e.button === 1) onMarkRead(story.tid)
-                      }}
-                      aria-label={`打开《${story.displayTitle}》原帖`}
-                      title={useAppLabel ? '使用贴吧 App 阅读原帖' : '前往百度贴吧阅读原帖'}
-                      className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-900 hover:text-amber-700 dark:text-sky-300 dark:hover:text-amber-300 transition-colors whitespace-nowrap"
-                    >
-                      <span>原帖</span>
-                      {useAppLabel ? (
-                        <Smartphone className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      )}
-                    </a>
-                  </div>
-                ))}
+                      <span
+                        className="tabular-nums truncate font-mono opacity-85"
+                        title={`发帖日期：${story.createDate} · 楼主：${story.author}`}
+                      >
+                        <span className="sm:hidden">{story.createDate.slice(0, 7)}</span>
+                        <span className="hidden sm:inline">{story.createDate}</span>
+                      </span>
+                      <div className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(story.tid)}
+                          aria-pressed={isFavorite}
+                          aria-label={isFavorite ? `取消收藏《${story.displayTitle}》` : `收藏《${story.displayTitle}》`}
+                          title={isFavorite ? '取消收藏' : '收藏到我的书架'}
+                          className={`inline-flex shrink-0 items-center gap-0.5 font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                            isFavorite
+                              ? 'text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300'
+                              : 'text-amber-900/65 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400'
+                          }`}
+                        >
+                          <span>收藏</span>
+                          <Star
+                            className={`h-3 w-3 shrink-0 ${isFavorite ? 'fill-current' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <a
+                          href={linkProps.href}
+                          target={linkProps.target}
+                          rel={linkProps.rel}
+                          onClick={(e) => onOpenTieba(story.tid, e, story.tid)}
+                          onAuxClick={(e) => {
+                            if (e.button === 1) onMarkRead(story.tid)
+                          }}
+                          aria-label={`打开《${story.displayTitle}》原帖`}
+                          title={useAppLabel ? '使用贴吧 App 阅读原帖' : '前往百度贴吧阅读原帖'}
+                          className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-900 hover:text-amber-700 dark:text-sky-300 dark:hover:text-amber-300 transition-colors whitespace-nowrap"
+                        >
+                          <span>原帖</span>
+                          {useAppLabel ? (
+                            <Smartphone className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          )}
+                        </a>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </div>

@@ -1,23 +1,38 @@
 /**
  * 百度贴吧双端智能跳转工具
  *
- * - 桌面网页端：直接在新标签页打开 https://tieba.baidu.com/p/<tid>
- * - 手机移动端：
- *   - 若在微信 / QQ / 微博 / 抖音内置浏览器（普遍拦截自定义 URL Scheme），直接跳转贴吧移动网页版，避免白屏或报错
- *   - 常规手机浏览器（Safari / Chrome / Edge / 系统浏览器等）：
- *     尝试唤起手机百度贴吧 App（com.baidu.tieba://unidispatch/pb?tid=<tid>&kz=<tid>），
- *     通过 visibilitychange / pagehide + 超时回退机制，未安装 App 或未接管时自动跳到贴吧移动网页版
+ * - 桌面网页端 / 手动「始终网页」/ 微信、QQ 等内置浏览器：
+ *   直接在新标签页打开 https://tieba.baidu.com/p/<tid>
+ * - Android Chrome / Edge（支持原生 intent://）：
+ *   直接通过原生 <a href="intent://...#Intent;scheme=com.baidu.tieba;package=com.baidu.tieba;S.browser_fallback_url=...;end">
+ *   触发，不调用 preventDefault()，也不做 1.35 秒强行 JS 回退，避免 Chrome 拦截或打断系统确认弹窗后落入贴吧移动页触发 APK 下载
+ * - iOS Safari 及其他手机独立浏览器：
+ *   通过原生 <a href="com.baidu.tieba://unidispatch/pb?tid=<tid>&kz=<tid>"> 直接唤起，
+ *   取消强行超时重定向，若未离开页面则由 UI 提供「网页版打开 / 复制链接」手动兜底
  */
 
 export type LinkOpenMode = 'auto' | 'web'
+
+export type TiebaLinkStrategy = 'web' | 'android-intent' | 'scheme'
 
 export interface DeviceEnv {
   isMobile: boolean
   isIOS: boolean
   isAndroid: boolean
   isInAppBrowser: boolean
+  supportsAndroidIntent: boolean
   label: string
 }
+
+export interface TiebaAnchorProps {
+  href: string
+  target?: '_blank'
+  rel?: string
+  strategy: TiebaLinkStrategy
+}
+
+const NON_INTENT_ANDROID_BROWSER_RE =
+  /(?:UCBrowser|Quark|MQQBrowser|baiduboxapp|baidubrowser|SogouMobileBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser)/i
 
 export function detectDeviceEnv(uaString?: string): DeviceEnv {
   const ua = uaString ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '')
@@ -25,6 +40,11 @@ export function detectDeviceEnv(uaString?: string): DeviceEnv {
   const isAndroid = /Android/i.test(ua)
   const isMobile = isIOS || isAndroid || /Mobile|HarmonyOS|OpenHarmony/i.test(ua)
   const isInAppBrowser = /(?:MicroMessenger|\bQQ\/|Weibo|ByteLocale|Aweme|TikTok)/i.test(ua)
+  const supportsAndroidIntent =
+    isAndroid &&
+    !isInAppBrowser &&
+    /Chrome\/\d+/i.test(ua) &&
+    !NON_INTENT_ANDROID_BROWSER_RE.test(ua)
 
   let label = '桌面网页端 · 直达贴吧网页版'
   if (isMobile) {
@@ -32,6 +52,8 @@ export function detectDeviceEnv(uaString?: string): DeviceEnv {
       label = '移动内置浏览器 · 直达贴吧移动页'
     } else if (isIOS) {
       label = 'iOS 移动端 · 优先唤起贴吧 App'
+    } else if (supportsAndroidIntent) {
+      label = 'Android Chrome · Intent 直唤贴吧 App'
     } else if (isAndroid) {
       label = 'Android 移动端 · 优先唤起贴吧 App'
     } else {
@@ -39,7 +61,7 @@ export function detectDeviceEnv(uaString?: string): DeviceEnv {
     }
   }
 
-  return { isMobile, isIOS, isAndroid, isInAppBrowser, label }
+  return { isMobile, isIOS, isAndroid, isInAppBrowser, supportsAndroidIntent, label }
 }
 
 export function getTiebaWebUrl(tid: number): string {
@@ -50,55 +72,73 @@ export function getTiebaAppSchemeUrl(tid: number): string {
   return `com.baidu.tieba://unidispatch/pb?tid=${tid}&kz=${tid}`
 }
 
+export function getTiebaAndroidIntentUrl(tid: number): string {
+  const fallback = encodeURIComponent(getTiebaWebUrl(tid))
+  return `intent://unidispatch/pb?tid=${tid}&kz=${tid}#Intent;scheme=com.baidu.tieba;package=com.baidu.tieba;S.browser_fallback_url=${fallback};end`
+}
+
 export function shouldAttemptTiebaApp(mode: LinkOpenMode, env: DeviceEnv): boolean {
   return mode === 'auto' && env.isMobile && !env.isInAppBrowser
 }
 
-let activeAppAttemptCleanup: (() => void) | null = null
-
-export function openTiebaThread(
+export function getTiebaAnchorProps(
   tid: number,
-  options: {
-    mode?: LinkOpenMode
-    onStatus?: (message: string) => void
-  } = {},
-): 'web' | 'app-attempt' {
-  const mode = options.mode ?? 'auto'
-  const webUrl = getTiebaWebUrl(tid)
-  const env = detectDeviceEnv()
-
-  // 桌面端、用户手动锁定网页模式、或微信/QQ内置浏览器直接打开网页版
+  mode: LinkOpenMode,
+  env: DeviceEnv,
+): TiebaAnchorProps {
   if (!shouldAttemptTiebaApp(mode, env)) {
-    window.open(webUrl, '_blank', 'noopener,noreferrer')
-    if (env.isMobile && env.isInAppBrowser && mode === 'auto') {
-      options.onStatus?.('内置浏览器不支持直接唤端，已为你打开贴吧移动页')
+    return {
+      href: getTiebaWebUrl(tid),
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      strategy: 'web',
     }
-    return 'web'
   }
 
-  // 若上一次唤端超时回调尚未结束，先清理避免多次点击互相覆盖跳转
-  activeAppAttemptCleanup?.()
+  if (env.supportsAndroidIntent) {
+    return {
+      href: getTiebaAndroidIntentUrl(tid),
+      strategy: 'android-intent',
+    }
+  }
 
-  // 常规手机浏览器：尝试唤起百度贴吧 App，未唤起则自动回退到贴吧移动网页版
-  // 注意：不监听 window.blur，避免 iOS Safari 弹出“无法打开网页/是否打开 App”系统弹窗时误判为已唤起
-  const schemeUrl = getTiebaAppSchemeUrl(tid)
-  let appOpened = false
-  let fallbackTimer: number | null = null
+  return {
+    href: getTiebaAppSchemeUrl(tid),
+    strategy: 'scheme',
+  }
+}
+
+let activeAppWatchCleanup: (() => void) | null = null
+
+/**
+ * 监听移动端原生 <a> 唤端后页面是否成功切到后台；
+ * 不再自动劫持跳转贴吧 H5（避免打断系统确认弹窗或落入下载页），
+ * 若一段时间后仍停留在当前页，通过 onStillHere 回调提供手动兜底入口。
+ */
+export function watchTiebaAppLaunch(options: {
+  onStatus?: (message: string) => void
+  onStillHere?: () => void
+  timeoutMs?: number
+}): void {
+  activeAppWatchCleanup?.()
+
+  let leftPage = false
+  let timer: number | null = null
 
   const cleanup = () => {
-    if (fallbackTimer !== null) {
-      window.clearTimeout(fallbackTimer)
-      fallbackTimer = null
+    if (timer !== null) {
+      window.clearTimeout(timer)
+      timer = null
     }
     document.removeEventListener('visibilitychange', onVisibilityChange)
     window.removeEventListener('pagehide', onLeave)
-    if (activeAppAttemptCleanup === cleanup) {
-      activeAppAttemptCleanup = null
+    if (activeAppWatchCleanup === cleanup) {
+      activeAppWatchCleanup = null
     }
   }
 
   const onLeave = () => {
-    appOpened = true
+    leftPage = true
     cleanup()
   }
 
@@ -108,20 +148,16 @@ export function openTiebaThread(
     }
   }
 
-  activeAppAttemptCleanup = cleanup
+  activeAppWatchCleanup = cleanup
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('pagehide', onLeave)
 
-  options.onStatus?.('正在尝试唤起手机百度贴吧 App…')
-  window.location.href = schemeUrl
+  options.onStatus?.('正在唤起手机百度贴吧 App…')
 
-  fallbackTimer = window.setTimeout(() => {
+  timer = window.setTimeout(() => {
     cleanup()
-    if (!appOpened && !document.hidden) {
-      options.onStatus?.('未检测到贴吧 App 响应，已自动跳转贴吧移动网页版')
-      window.location.href = webUrl
+    if (!leftPage && !document.hidden) {
+      options.onStillHere?.()
     }
-  }, 1350)
-
-  return 'app-attempt'
+  }, options.timeoutMs ?? 1800)
 }

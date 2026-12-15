@@ -7,12 +7,13 @@ import {
   Layers,
   MessageSquare,
   Smartphone,
+  Star,
   ThumbsUp,
 } from 'lucide-react'
 import { CATEGORY_META, formatCompactNumber } from '../constants'
 import type { StoryItem } from '../types'
 import {
-  getTiebaWebUrl,
+  getTiebaAnchorProps,
   shouldAttemptTiebaApp,
   type DeviceEnv,
   type LinkOpenMode,
@@ -23,11 +24,13 @@ interface CompactRowProps {
   displayRank: number
   isMainRanking: boolean
   isRead: boolean
+  isFavorite: boolean
   deviceEnv: DeviceEnv
   openMode: LinkOpenMode
   onSelectStory: (story: StoryItem) => void
   onOpenTieba: (tid: number, event?: MouseEvent<HTMLAnchorElement>, storyTid?: number) => void
   onMarkRead: (storyTid: number) => void
+  onToggleFavorite: (storyTid: number) => void
 }
 
 export function CompactRow({
@@ -35,14 +38,17 @@ export function CompactRow({
   displayRank,
   isMainRanking,
   isRead,
+  isFavorite,
   deviceEnv,
   openMode,
   onSelectStory,
   onOpenTieba,
   onMarkRead,
+  onToggleFavorite,
 }: CompactRowProps) {
   const catMeta = CATEGORY_META[story.category]
   const useAppLabel = shouldAttemptTiebaApp(openMode, deviceEnv)
+  const linkProps = getTiebaAnchorProps(story.tid, openMode, deviceEnv)
 
   return (
     <div
@@ -130,25 +136,43 @@ export function CompactRow({
         </div>
       </button>
 
-      {/* Direct Tieba Link */}
-      <a
-        href={getTiebaWebUrl(story.tid)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => onOpenTieba(story.tid, e, story.tid)}
-        onAuxClick={(e) => {
-          if (e.button === 1) onMarkRead(story.tid)
-        }}
-        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] transition-colors whitespace-nowrap"
-        title={useAppLabel ? '使用贴吧 App 打开' : '打开贴吧原帖'}
-      >
-        {useAppLabel ? (
-          <Smartphone className="h-3.5 w-3.5 shrink-0" />
-        ) : (
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-        )}
-        <span className="hidden sm:inline">原帖</span>
-      </a>
+      {/* Favorite Toggle + Direct Tieba Link */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onToggleFavorite(story.tid)}
+          aria-pressed={isFavorite}
+          aria-label={isFavorite ? `取消收藏《${story.displayTitle}》` : `收藏《${story.displayTitle}》`}
+          title={isFavorite ? '取消收藏' : '收藏到我的书架'}
+          className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 sm:px-2.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            isFavorite
+              ? 'border-rose-300 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)] hover:border-rose-300 hover:text-rose-600 dark:hover:text-rose-300'
+          }`}
+        >
+          <span className="hidden sm:inline">收藏</span>
+          <Star className={`h-3.5 w-3.5 shrink-0 ${isFavorite ? 'fill-current' : ''}`} />
+        </button>
+
+        <a
+          href={linkProps.href}
+          target={linkProps.target}
+          rel={linkProps.rel}
+          onClick={(e) => onOpenTieba(story.tid, e, story.tid)}
+          onAuxClick={(e) => {
+            if (e.button === 1) onMarkRead(story.tid)
+          }}
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] transition-colors whitespace-nowrap"
+          title={useAppLabel ? '使用贴吧 App 打开' : '打开贴吧原帖'}
+        >
+          {useAppLabel ? (
+            <Smartphone className="h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          )}
+          <span className="hidden sm:inline">原帖</span>
+        </a>
+      </div>
     </div>
   )
 }

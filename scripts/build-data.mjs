@@ -186,13 +186,20 @@ export function normalizeForumKey(fname) {
   return 'eve'
 }
 
+export function sanitizePublicText(text) {
+  if (typeof text !== 'string' || !text) return ''
+  return text
+    .replace(/开发商\s*ccp(?![A-Za-z0-9])/gi, 'EVE开发商')
+    .replace(/(?<![A-Za-z0-9])ccp(?![A-Za-z0-9])/gi, 'EVE开发商')
+}
+
 export function sanitizePublicThread(raw) {
   const createDate = isValidDateStr(raw.create_date) ? raw.create_date : ''
   const lastDate = normalizeFinalLastDate(raw.last_date, createDate)
   return {
     tid: Number(raw.tid),
     fname: raw.fname || 'eve',
-    title: raw.title || '',
+    title: sanitizePublicText(raw.title || ''),
     author: {
       show_name: raw.author?.show_name || raw.author?.user_name || '匿名飞行员',
       level: toNonNegInt(raw.author?.level),
@@ -319,8 +326,8 @@ export function build() {
       rank: 0,
       id: entry.id,
       tid: Number(entry.tid),
-      title: raw.title,
-      displayTitle: entry.displayTitle || raw.title,
+      title: sanitizePublicText(raw.title || ''),
+      displayTitle: sanitizePublicText(entry.displayTitle || raw.title || ''),
       forum: forumKey,
       forumLabel: forumKey === 'eve欧服' ? 'EVE 欧服吧' : 'EVE 吧',
       serverScope: entry.serverScope || (forumKey === 'eve欧服' ? '欧服 / 宁静' : '国服 / 晨曦'),
