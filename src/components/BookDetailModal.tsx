@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react'
 import { CATEGORY_META, FORMAT_LABEL, formatCompactNumber, splitBookTitle } from '../constants'
+import { SITE_NAME } from '../config/siteCompliance'
 import type { StoryItem } from '../types'
 import {
   getTiebaAnchorProps,
@@ -103,11 +104,14 @@ function getObiClass(rank: number | undefined, isMainRanking: boolean): string {
 function BookPageSnapshot({
   story,
   displayRank,
+  mode = 'browse',
 }: {
   story: StoryItem
   displayRank?: number
+  mode?: 'browse' | 'random'
 }) {
   const catMeta = CATEGORY_META[story.category]
+  const hasSeries = Boolean(story.relatedPosts?.length || story.timeline?.length)
 
   return (
     <div className="flex h-full w-full overflow-hidden rounded-l-[4px] rounded-r-2xl bg-[var(--bg-surface)]">
@@ -123,9 +127,13 @@ function BookPageSnapshot({
         {/* Header Mirror */}
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2 min-w-0 text-xs font-semibold text-[var(--accent-primary)]">
-            <BookOpen className="h-4 w-4 shrink-0" />
+            {mode === 'random' ? (
+              <Dices className="h-4 w-4 shrink-0" />
+            ) : (
+              <BookOpen className="h-4 w-4 shrink-0" />
+            )}
             <span className="truncate">
-              翻开书页 · 总榜 #{story.rank}
+              {mode === 'random' ? '随机抽一本' : '翻开书页'} · 总榜 #{story.rank}
               {displayRank && displayRank !== story.rank ? `（当前第 ${displayRank} 位）` : ''}
             </span>
           </div>
@@ -161,6 +169,11 @@ function BookPageSnapshot({
               <span>·</span>
               <span>楼主：{story.author}</span>
             </div>
+            {story.displayTitle !== story.title && (
+              <p className="mt-1.5 text-xs text-[var(--text-muted)] break-words">
+                原帖标题：{story.title}
+              </p>
+            )}
           </div>
 
           <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] break-words">
@@ -175,7 +188,7 @@ function BookPageSnapshot({
             </blockquote>
           )}
 
-          {story.highlights.length > 0 && (
+          {(story.highlights.length > 0 || story.tags.length > 0) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {story.highlights.map((hl) => (
                 <span
@@ -185,17 +198,86 @@ function BookPageSnapshot({
                   · {hl}
                 </span>
               ))}
+              {story.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center rounded-md px-1.5 py-0.5 text-xs text-[var(--accent-secondary)]"
+                >
+                  #{tag}
+                </span>
+              ))}
             </div>
           )}
+
+          {hasSeries && (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-quote)] p-3.5 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
+                <span>多帖事件合辑与时间线（共 {1 + (story.relatedPosts?.length ?? 0)} 帖）</span>
+              </div>
+              {story.timeline && story.timeline.length > 0 && (
+                <ol className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                  {story.timeline.map((beat, idx) => (
+                    <li
+                      key={idx}
+                      className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2"
+                    >
+                      <span className="tabular-nums shrink-0 font-mono text-[11px] text-[var(--accent-primary)]">
+                        {beat.date}
+                      </span>
+                      <span className="break-words">{beat.event}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {story.relatedPosts && story.relatedPosts.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {story.relatedPosts.map((rel) => (
+                    <span
+                      key={rel.tid}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-primary)] max-w-full"
+                    >
+                      <span className="shrink-0 font-semibold text-[var(--accent-primary)]">
+                        [{rel.label}]
+                      </span>
+                      <span className="truncate max-w-[180px] sm:max-w-[260px]">{rel.title}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-muted)]">
+            <span className="tabular-nums inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary-soft)] px-2 py-1 font-bold text-[var(--accent-primary)]">
+              <Flame className="h-3.5 w-3.5 shrink-0" />
+              <span>热度 {story.heatScore.toLocaleString('zh-CN')}</span>
+            </span>
+            <span className="tabular-nums inline-flex items-center gap-1">
+              <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+              {formatCompactNumber(story.metrics.reply_num)} 回复
+            </span>
+            <span className="tabular-nums inline-flex items-center gap-1">
+              <ThumbsUp className="h-3.5 w-3.5 shrink-0" />
+              {formatCompactNumber(story.metrics.agree)} 赞
+            </span>
+            <span className="tabular-nums inline-flex items-center gap-1">
+              <Bookmark className="h-3.5 w-3.5 shrink-0" />
+              {formatCompactNumber(story.metrics.collect_num)} 藏
+            </span>
+            <span className="tabular-nums inline-flex items-center gap-1">
+              <Eye className="h-3.5 w-3.5 shrink-0" />
+              {formatCompactNumber(story.metrics.view_num)} 阅
+            </span>
+          </div>
         </div>
 
         {/* Quiet Footer Band */}
         <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/55 px-4 py-3 sm:px-6 text-xs text-[var(--text-muted)] tabular-nums">
-          <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)]">
-            <Flame className="h-3.5 w-3.5 shrink-0" />
-            <span>热度 {story.heatScore.toLocaleString('zh-CN')}</span>
+          <span className="font-mono text-[11px] opacity-75">{SITE_NAME}</span>
+          <span className="font-mono text-[11px] opacity-75">
+            p.{String(story.rank).padStart(2, '0')}
           </span>
-          <span className="font-mono text-[11px] opacity-75">p.{String(story.rank).padStart(2, '0')}</span>
         </div>
       </div>
     </div>
@@ -361,10 +443,14 @@ export function BookDetailModal({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         requestClose()
-      } else if (mode === 'browse' && e.key === 'ArrowLeft' && hasPrev && !isClosing) {
+      } else if (e.key === 'ArrowLeft' && hasPrev && !isClosing) {
         onPrev?.()
-      } else if (mode === 'browse' && e.key === 'ArrowRight' && hasNext && !isClosing) {
-        onNext?.()
+      } else if (e.key === 'ArrowRight' && !isClosing) {
+        if (mode === 'random') {
+          onRandomNext?.()
+        } else if (hasNext) {
+          onNext?.()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -372,7 +458,7 @@ export function BookDetailModal({
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [story, mode, hasPrev, hasNext, isClosing, requestClose, onPrev, onNext])
+  }, [story, mode, hasPrev, hasNext, isClosing, requestClose, onPrev, onNext, onRandomNext])
 
   if (!story) return null
 
@@ -390,7 +476,7 @@ export function BookDetailModal({
 
   const showCoverLeaf = activeEffect === 'cover-open' || isClosing
   const showPaperLeaf = !isClosing && (activeEffect === 'paper-next' || activeEffect === 'paper-prev')
-  const canSwipePrev = mode === 'browse' && hasPrev
+  const canSwipePrev = hasPrev
   const canSwipeNext = mode === 'random' ? Boolean(onRandomNext) : hasNext
   const canSwipeAny = canSwipePrev || canSwipeNext
 
@@ -563,7 +649,7 @@ export function BookDetailModal({
               aria-hidden="true"
               className="book-paper-under pointer-events-none absolute inset-0 z-20 overflow-hidden"
             >
-              <BookPageSnapshot story={previousStory} displayRank={previousDisplayRank} />
+              <BookPageSnapshot story={previousStory} displayRank={previousDisplayRank} mode={mode} />
               <div className="book-page-turn-shadow-prev pointer-events-none absolute inset-0 z-10" />
             </div>
           )}
@@ -870,15 +956,27 @@ export function BookDetailModal({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/55 px-4 py-3 sm:px-6">
               <div className="flex flex-wrap items-center gap-1.5">
                 {mode === 'random' ? (
-                  <button
-                    type="button"
-                    onClick={onRandomNext}
-                    disabled={isClosing}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-40"
-                  >
-                    <Dices className="h-3.5 w-3.5 shrink-0" />
-                    <span>再换一本</span>
-                  </button>
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={onPrev}
+                      disabled={!hasPrev || isClosing}
+                      className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                      title="上一本（←）"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+                      <span className="hidden sm:inline">上一本</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onRandomNext}
+                      disabled={isClosing}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-40"
+                    >
+                      <Dices className="h-3.5 w-3.5 shrink-0" />
+                      <span>再换一本</span>
+                    </button>
+                  </div>
                 ) : (
                   <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
                     <button
@@ -1074,7 +1172,7 @@ export function BookDetailModal({
                 </span>
                 <span className="mt-2 h-px w-10 bg-[var(--border-strong)] opacity-60" />
                 <span className="font-book mt-2 text-xs text-[var(--text-muted)] opacity-75">
-                  EVE 贴吧榜 · 馆藏扉页
+                  {SITE_NAME} · 馆藏扉页
                 </span>
               </div>
             </div>
@@ -1102,6 +1200,7 @@ export function BookDetailModal({
                 displayRank={
                   activeEffect === 'paper-next' ? (previousDisplayRank ?? displayRank) : displayRank
                 }
+                mode={mode}
               />
               <span
                 className={`book-paper-curl-shade pointer-events-none absolute inset-0 z-20 ${
@@ -1116,29 +1215,15 @@ export function BookDetailModal({
                 activeEffect === 'paper-next'
                   ? 'book-paper-reverse-next'
                   : 'book-paper-reverse-prev'
-              } absolute inset-0 flex flex-col justify-between rounded-l-2xl rounded-r-[4px] border border-[var(--border-subtle)] px-6 py-5`}
+              } absolute inset-0 overflow-hidden rounded-l-2xl rounded-r-[4px]`}
             >
-              <div className="flex items-center justify-between text-[10px] font-mono tracking-widest uppercase text-[var(--text-muted)] opacity-55">
-                <span>EVE 贴吧榜</span>
-                <span>NEW EDEN ARCHIVES</span>
-              </div>
-              <div className="space-y-3 px-2 opacity-20">
-                <div className="h-3 w-3/5 rounded bg-[var(--text-muted)]" />
-                <div className="h-2 w-full rounded bg-[var(--text-muted)]" />
-                <div className="h-2 w-11/12 rounded bg-[var(--text-muted)]" />
-                <div className="h-2 w-4/5 rounded bg-[var(--text-muted)]" />
-                <div className="h-2 w-full rounded bg-[var(--text-muted)]" />
-                <div className="h-2 w-2/3 rounded bg-[var(--text-muted)]" />
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] opacity-60 tabular-nums">
-                <span>
-                  p.
-                  {String(
-                    activeEffect === 'paper-next' ? (previousStory ?? story).rank : story.rank,
-                  ).padStart(2, '0')}
-                </span>
-                <span>{CATEGORY_META[(activeEffect === 'paper-next' ? (previousStory ?? story) : story).category].label}</span>
-              </div>
+              <BookPageSnapshot
+                story={activeEffect === 'paper-next' ? story : (previousStory ?? story)}
+                displayRank={
+                  activeEffect === 'paper-next' ? displayRank : (previousDisplayRank ?? displayRank)
+                }
+                mode={mode}
+              />
             </div>
           </div>
         )}

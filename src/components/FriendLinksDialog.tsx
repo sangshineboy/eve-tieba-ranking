@@ -8,6 +8,25 @@ interface FriendLinksDialogProps {
   ref: Ref<HTMLDialogElement>
 }
 
+const CROSS_SITE_NAMES: Record<string, string> = {
+  'xn--eve-0i3e503eduh.top': '星海漫游笔记',
+  'www.xn--eve-0i3e503eduh.top': '星海漫游笔记',
+  'tools.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 工具箱',
+  'videos.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 视频榜',
+  'tieba.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 贴吧榜',
+}
+
+function resolveFriendLinkTitle(link: FriendLinkItem): string {
+  try {
+    const host = new URL(link.url).hostname.toLowerCase()
+    const mapped = CROSS_SITE_NAMES[host]
+    if (mapped) return mapped
+  } catch {
+    // Fall through to configured title when URL is malformed.
+  }
+  return link.name || link.label || link.url
+}
+
 export function FriendLinksDialog({ links, ref }: FriendLinksDialogProps) {
   return (
     <SiteDialog
@@ -18,7 +37,7 @@ export function FriendLinksDialog({ links, ref }: FriendLinksDialogProps) {
     >
       <div className="grid gap-3 p-4 sm:p-5">
         {links.map((link) => {
-          const title = link.name || link.label || link.url
+          const title = resolveFriendLinkTitle(link)
           const desc = link.desc || link.note || ''
           const host =
             link.displayHost || link.url.replace(/^https?:\/\//, '').replace(/\/$/, '')

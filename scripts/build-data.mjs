@@ -411,12 +411,11 @@ export function build() {
     snapshotDate: siteConfig.snapshotDate,
     site: {
       name: siteConfig.name,
-      siteEn: siteConfig.siteEn || 'EVE Tieba Ranking',
+      siteEn: siteConfig.siteEn || 'Xinghai Notes · Story List',
       subtitle: siteConfig.subtitle,
       description: siteConfig.description,
       footerIntro: siteConfig.footerIntro || '',
       githubUrl: siteConfig.githubUrl || '',
-      feedback: siteConfig.feedback || undefined,
       friendLinks: siteConfig.friendLinks || [],
     },
     stats: {

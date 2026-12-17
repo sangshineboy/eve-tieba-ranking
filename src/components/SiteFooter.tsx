@@ -1,130 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
-import type { RankingPayload } from '../types'
-import { FriendLinksDialog } from './FriendLinksDialog'
-import { SiteNotices, VisitorStatsNotice } from './SiteNotices'
-
-function SiteVersion() {
-  const { version, build } = __RELEASE__
-  const [status, setStatus] = useState('检查中')
-
-  useEffect(() => {
-    if (import.meta.env.DEV) return
-    let active = true
-    async function check() {
-      try {
-        const response = await fetch('./version.json', {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(8000),
-        })
-        if (!response.ok) throw new Error()
-        const remote = (await response.json()) as { version?: unknown; build?: unknown }
-        if (!Number.isFinite(remote.build) || typeof remote.version !== 'string') {
-          throw new Error()
-        }
-        if (!active) return
-        setStatus(
-          remote.build === build && remote.version === version
-            ? '已是最新版'
-            : '部署已变更，刷新页面',
-        )
-      } catch {
-        if (active) setStatus('无法检查更新')
-      }
-    }
-    void check()
-    window.addEventListener('focus', check)
-    return () => {
-      active = false
-      window.removeEventListener('focus', check)
-    }
-  }, [build, version])
-
-  return (
-    <div
-      className="text-left sm:text-right text-xs text-[var(--text-muted)] tabular-nums shrink-0"
-      title={`构建时间：${new Date(build).toLocaleString('zh-CN')}`}
-    >
-      网站 v{version} ·{' '}
-      {import.meta.env.DEV ? (
-        '开发预览'
-      ) : status.startsWith('部署') ? (
-        <button
-          type="button"
-          className="cursor-pointer text-[var(--accent-secondary)] underline underline-offset-2"
-          onClick={() => window.location.reload()}
-        >
-          {status}
-        </button>
-      ) : (
-        status
-      )}
-    </div>
-  )
-}
+import {
+  BRAND_NAME,
+  GITHUB_REPO_URL,
+  ICP_NUMBER,
+  ICP_URL,
+  PUBLIC_SECURITY_NUMBER,
+  PUBLIC_SECURITY_URL,
+} from '../config/siteCompliance'
+import { SiteNotices } from './SiteNotices'
 
 interface SiteFooterProps {
-  site?: RankingPayload['site']
-  onShowFormula: () => void
-  onShowWelcome: () => void
+  onShowFullNotice: () => void
 }
 
-export function SiteFooter({ site, onShowFormula, onShowWelcome }: SiteFooterProps) {
-  const friendLinksDialog = useRef<HTMLDialogElement>(null)
-  const siteName = site?.name ?? 'EVE 贴吧榜'
-  const siteEn = site?.siteEn ?? 'EVE Tieba Ranking'
-  const footerIntro =
-    site?.footerIntro ||
-    '玩家独立维护的非官方站点。榜单依据已收录贴吧主题帖的公开数据快照计算，剧情梗概由站方整理。原帖文字、图片等内容的权利归各自权利人，点击标题或按钮可访问百度贴吧原帖。'
-  const friendLinks = site?.friendLinks ?? []
-  const repositoryUrl = site?.githubUrl?.replace(/\/$/, '')
-  const githubFeedbackHref = repositoryUrl ? `${repositoryUrl}/issues/new` : undefined
-
+export function SiteFooter({ onShowFullNotice }: SiteFooterProps) {
   return (
-    <>
-      <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/85">
-        {/* Top Row: Left Site Intro + Right Navigation Links */}
-        <div className="mx-auto max-w-7xl px-3 sm:px-5 pt-7 pb-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[var(--text-muted)]">
-          <div className="space-y-1.5 min-w-0 max-w-2xl">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm font-bold text-[var(--text-primary)]">
-              <span>{siteName}</span>
-              <span className="font-mono text-[11px] font-normal text-[var(--accent-primary)]">
-                // {siteEn}
+    <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/85">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-2.5 px-3 sm:px-5 py-5 text-center text-xs">
+        {/* Row 1: Site notice links */}
+        <nav
+          aria-label="站点信息与声明"
+          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium text-[var(--text-secondary)]"
+        >
+          <SiteNotices onShowFullNotice={onShowFullNotice} />
+          {GITHUB_REPO_URL && (
+            <>
+              <span aria-hidden="true" className="text-[var(--border-strong)]">
+                ·
               </span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-[var(--text-muted)] break-words">
-              {footerIntro}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap md:justify-end items-center gap-x-4 sm:gap-x-5 gap-y-2 font-medium text-[var(--text-secondary)]">
-            <button
-              type="button"
-              onClick={onShowWelcome}
-              className="cursor-pointer hover:text-[var(--accent-primary)] transition-colors"
-            >
-              入馆须知
-            </button>
-            <button
-              type="button"
-              onClick={onShowFormula}
-              className="cursor-pointer hover:text-[var(--accent-primary)] transition-colors"
-            >
-              收录与计分
-            </button>
-            <SiteNotices feedback={site?.feedback} githubFeedbackHref={githubFeedbackHref} />
-            {friendLinks.length > 0 && (
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => friendLinksDialog.current?.showModal()}
-                className="cursor-pointer hover:text-[var(--accent-primary)] transition-colors"
-              >
-                友情链接
-              </button>
-            )}
-            {repositoryUrl && (
               <a
-                href={repositoryUrl}
+                href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 hover:text-[var(--accent-primary)] transition-colors"
@@ -139,31 +43,41 @@ export function SiteFooter({ site, onShowFormula, onShowWelcome }: SiteFooterPro
                 </svg>
                 <span>GitHub 开源仓库</span>
               </a>
-            )}
-          </div>
-        </div>
+            </>
+          )}
+        </nav>
 
-        {/* Bottom Row: Left Visitor Counts + Stats Notice + Right Site Version */}
-        <div className="mx-auto max-w-7xl px-3 sm:px-5 pb-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-3.5">
-            <div className="min-w-0 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[var(--text-secondary)]">
-              <span
-                data-eve-visitor-counts
-                role="status"
-                className="contents tabular-nums"
-              >
-                <span className="whitespace-nowrap">今日访问量 —</span>
-                <span className="whitespace-nowrap">总访问量 —</span>
-                <span className="whitespace-nowrap">总访问人数 —</span>
+        {/* Row 2: Copyright + ICP / Public security record */}
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[var(--text-muted)]">
+          <span className="whitespace-nowrap">© 2026 {BRAND_NAME}</span>
+          <span aria-hidden="true" className="text-[var(--border-strong)]">
+            ·
+          </span>
+          <a
+            href={ICP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-words hover:text-[var(--accent-primary)] transition-colors"
+          >
+            {ICP_NUMBER}
+          </a>
+          {PUBLIC_SECURITY_NUMBER && (
+            <>
+              <span aria-hidden="true" className="text-[var(--border-strong)]">
+                ·
               </span>
-              <VisitorStatsNotice />
-            </div>
-            <SiteVersion />
-          </div>
+              <a
+                href={PUBLIC_SECURITY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="break-words hover:text-[var(--accent-primary)] transition-colors"
+              >
+                {PUBLIC_SECURITY_NUMBER}
+              </a>
+            </>
+          )}
         </div>
-      </footer>
-
-      <FriendLinksDialog ref={friendLinksDialog} links={friendLinks} />
-    </>
+      </div>
+    </footer>
   )
 }

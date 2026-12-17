@@ -5,12 +5,13 @@ interface SiteDialogProps {
   ref: Ref<HTMLDialogElement>
   id?: string
   title: string
+  subtitle?: string
   icon?: ReactNode
   children: ReactNode
   onClose?: () => void
 }
 
-export function SiteDialog({ ref, id, title, icon, children, onClose }: SiteDialogProps) {
+export function SiteDialog({ ref, id, title, subtitle, icon, children, onClose }: SiteDialogProps) {
   const titleId = useId()
 
   return (
@@ -27,10 +28,17 @@ export function SiteDialog({ ref, id, title, icon, children, onClose }: SiteDial
     >
       <div>
         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-4 pr-2 sm:pl-5">
-          <h2 id={titleId} className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-            {icon}
-            <span>{title}</span>
-          </h2>
+          <div className="min-w-0">
+            <h2 id={titleId} className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+              {icon}
+              <span className="truncate">{title}</span>
+            </h2>
+            {subtitle && (
+              <p className={`mt-0.5 text-[11px] leading-snug text-[var(--text-muted)] break-words ${icon ? 'pl-7' : ''}`}>
+                {subtitle}
+              </p>
+            )}
+          </div>
           <form method="dialog">
             <button
               type="submit"

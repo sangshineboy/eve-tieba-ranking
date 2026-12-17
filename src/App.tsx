@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
   ArrowUp,
-  BookOpen,
   Dices,
-  ExternalLink,
   Info,
   LayoutGrid,
   Link2,
@@ -23,8 +21,10 @@ import {
 } from './components/BookDetailModal'
 import { BookshelfGrid } from './components/BookshelfGrid'
 import { CompactRow } from './components/CompactRow'
+import { FriendLinksDialog } from './components/FriendLinksDialog'
 import { SiteFooter } from './components/SiteFooter'
-import { WelcomeNoticeModal } from './components/WelcomeNoticeModal'
+import { WelcomeNoticeModal, type NoticeMode } from './components/WelcomeNoticeModal'
+import { BRAND_NAME, NOTICE_VERSION, SITE_NAME, STORAGE_KEY } from './config/siteCompliance'
 import { CATEGORY_META, SORT_OPTIONS, type SortKey } from './constants'
 import type { ForumKey, RankingPayload, StoryCategory, StoryItem } from './types'
 import {
@@ -57,7 +57,6 @@ const LS_VIEW = 'eve-tieba-view'
 const LS_OPEN_MODE = 'eve-tieba-open-mode'
 const LS_READ_TIDS = 'eve-tieba-read-tids'
 const LS_FAVORITE_TIDS = 'eve-tieba-favorite-tids'
-const LS_WELCOME_ACK = 'eve-tieba-welcome-ack-v1'
 const LAYOUT_DOCK_GAP = 8
 
 function readLocalStorage<T>(
@@ -100,8 +99,12 @@ function parseReadTids(value: unknown): number[] | null {
   return [...seen]
 }
 
-function parseBool(value: unknown): boolean | null {
-  return typeof value === 'boolean' ? value : null
+function hasAcceptedNotice(): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === NOTICE_VERSION
+  } catch {
+    return false
+  }
 }
 
 function compareByHeat(a: StoryItem, b: StoryItem): number {
@@ -142,9 +145,13 @@ export default function App() {
   const [toast, setToast] = useState<ToastState>(null)
   const [dockedLayoutTop, setDockedLayoutTop] = useState<number | null>(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
-  const [showWelcomeNotice, setShowWelcomeNotice] = useState<boolean>(
-    () => !readLocalStorage<boolean>(LS_WELCOME_ACK, false, parseBool),
+  const [noticeMode, setNoticeMode] = useState<NoticeMode | null>(() =>
+    hasAcceptedNotice() ? null : 'gate',
   )
+  const [randomHistory, setRandomHistory] = useState<{ items: StoryItem[]; index: number }>({
+    items: [],
+    index: -1,
+  })
 
   const headerRef = useRef<HTMLElement>(null)
   const mainRef = useRef<HTMLElement>(null)
@@ -152,6 +159,7 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
   const modalNonceRef = useRef(0)
+  const friendLinksDialogRef = useRef<HTMLDialogElement>(null)
   const deviceEnv = useMemo(() => detectDeviceEnv(), [])
   const readSet = useMemo(() => new Set(readTids), [readTids])
   const favoriteSet = useMemo(() => new Set(favoriteTids), [favoriteTids])
@@ -192,13 +200,17 @@ export default function App() {
     }
   }, [])
 
-  const handleDismissWelcome = useCallback(() => {
-    setShowWelcomeNotice(false)
+  const handleCloseNotice = useCallback(() => {
+    setNoticeMode(null)
+  }, [])
+
+  const handleAcceptNotice = useCallback(() => {
     try {
-      window.localStorage.setItem(LS_WELCOME_ACK, JSON.stringify(true))
+      window.localStorage.setItem(STORAGE_KEY, NOTICE_VERSION)
     } catch {
       // ignore storage errors
     }
+    setNoticeMode(null)
   }, [])
 
   const handleBackToTop = useCallback(() => {
@@ -488,6 +500,16 @@ export default function App() {
       unreadPool.length > 0 ? unreadPool : pool.filter((s) => s.tid !== currentTid)
     const targetPool = candidates.length > 0 ? candidates : pool
     const picked = targetPool[Math.floor(Math.random() * targetPool.length)]
+
+    if (activeModal?.mode === 'random') {
+      setRandomHistory((prev) => {
+        const base = prev.index >= 0 ? prev.items.slice(0, prev.index + 1) : []
+        return { items: [...base, picked], index: base.length }
+      })
+    } else {
+      setRandomHistory({ items: [picked], index: 0 })
+    }
+
     modalNonceRef.current += 1
     setActiveModal({
       story: picked,
@@ -501,6 +523,26 @@ export default function App() {
     if (!activeModal) return -1
     return filteredStories.findIndex((s) => s.tid === activeModal.story.tid)
   }, [activeModal, filteredStories])
+
+  const canRandomPrev =
+    activeModal?.mode === 'random' && randomHistory.index > 0 && randomHistory.items.length > 0
+
+  const handleRandomPrev = useCallback(() => {
+    if (!activeModal || activeModal.mode !== 'random' || randomHistory.index <= 0) return
+    const targetIndex = randomHistory.index - 1
+    const target = randomHistory.items[targetIndex]
+    if (!target) return
+    setRandomHistory((prev) => ({ ...prev, index: targetIndex }))
+    modalNonceRef.current += 1
+    setActiveModal({
+      story: target,
+      previousStory: activeModal.story,
+      previousDisplayRank: activeModalIndex >= 0 ? activeModalIndex + 1 : undefined,
+      mode: 'random',
+      transition: 'prev',
+      nonce: modalNonceRef.current,
+    })
+  }, [activeModal, activeModalIndex, randomHistory])
 
   const handleModalPrev = useCallback(() => {
     if (activeModalIndex > 0) {
@@ -613,16 +655,22 @@ export default function App() {
           {/* Brand */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-xs">
-              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span aria-hidden="true" className="text-base sm:text-lg font-black leading-none">
+                贴
+              </span>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] truncate">
-                  {payload?.site.name ?? 'EVE 贴吧榜'}
+                <h1
+                  className="min-w-0 truncate text-sm font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg"
+                  title={SITE_NAME}
+                >
+                  <span>{BRAND_NAME}</span>
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)] sm:text-sm">
+                    {' '}
+                    · 贴吧榜
+                  </span>
                 </h1>
-                <span className="hidden sm:inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
-                  星海故事书架
-                </span>
               </div>
               <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
                 EVE 吧 · EVE 欧服吧
@@ -646,45 +694,16 @@ export default function App() {
             </button>
 
             {!!payload?.site.friendLinks.length && (
-              <details
-                className="relative"
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) {
-                    event.currentTarget.open = false
-                  }
-                }}
-                onKeyDown={(event) => {
-                  const links = event.currentTarget
-                  if (event.key !== 'Escape' || !links.open) return
-                  links.open = false
-                  links.querySelector('summary')?.focus()
-                }}
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => friendLinksDialogRef.current?.showModal()}
+                title="友情链接"
+                className="flex h-8 sm:h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
               >
-                <summary
-                  title="友情链接"
-                  className="flex h-8 sm:h-9 list-none items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer [&::-webkit-details-marker]:hidden"
-                >
-                  <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  <span className="sr-only sm:not-sr-only">友情链接</span>
-                </summary>
-                <nav
-                  aria-label="友情链接"
-                  className="absolute right-0 top-full mt-2 max-h-[50dvh] w-52 max-w-[calc(100vw-4rem)] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-lg"
-                >
-                  {payload.site.friendLinks.map((link) => (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex min-h-9 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--accent-primary)]"
-                    >
-                      <span>{link.label || link.name}</span>
-                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                    </a>
-                  ))}
-                </nav>
-              </details>
+                <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span className="sr-only sm:not-sr-only">友情链接</span>
+              </button>
             )}
 
             <button
@@ -1034,7 +1053,7 @@ export default function App() {
 
         {/* Compact Directory List View */}
         {payload && filteredStories.length > 0 && viewMode === 'list' && (
-          <section className="flex flex-col gap-2" aria-label="EVE 贴吧故事目录">
+          <section className="flex flex-col gap-2" aria-label="星海漫游笔记故事目录">
             {filteredStories.map((story, idx) => (
               <CompactRow
                 key={story.id}
@@ -1056,17 +1075,20 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <SiteFooter
-        site={payload?.site}
-        onShowFormula={() => {
-          setShowGuide(true)
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        }}
-        onShowWelcome={() => setShowWelcomeNotice(true)}
+      <SiteFooter onShowFullNotice={() => setNoticeMode('view')} />
+
+      {/* First-Visit Compliance Notice */}
+      <WelcomeNoticeModal
+        mode={noticeMode}
+        onAccept={handleAcceptNotice}
+        onClose={handleCloseNotice}
       />
 
-      {/* First-Visit Anti-Necroposting Welcome Notice */}
-      <WelcomeNoticeModal open={showWelcomeNotice} onDismiss={handleDismissWelcome} />
+      {/* Friend Links Dialog */}
+      <FriendLinksDialog
+        ref={friendLinksDialogRef}
+        links={payload?.site.friendLinks ?? []}
+      />
 
       {/* Unified Open-Book Detail / Random Modal */}
       <BookDetailModal
@@ -1081,12 +1103,12 @@ export default function App() {
         origin={activeModal?.origin}
         transition={activeModal?.transition ?? 'open'}
         transitionNonce={activeModal?.nonce ?? 0}
-        hasPrev={activeModalIndex > 0}
+        hasPrev={activeModal?.mode === 'random' ? canRandomPrev : activeModalIndex > 0}
         hasNext={activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1}
         deviceEnv={deviceEnv}
         openMode={openMode}
         onClose={handleCloseModal}
-        onPrev={handleModalPrev}
+        onPrev={activeModal?.mode === 'random' ? handleRandomPrev : handleModalPrev}
         onNext={handleModalNext}
         onRandomNext={pickRandomStory}
         onOpenTieba={handleOpenTieba}

@@ -90,13 +90,6 @@ export interface FriendLinkItem {
   note?: string
 }
 
-export interface SiteFeedbackConfig {
-  qqGroup?: {
-    number: string
-    url: string
-  }
-}
-
 export interface RankingPayload {
   schemaVersion: string
   formulaId: string
@@ -110,7 +103,6 @@ export interface RankingPayload {
     description: string
     footerIntro: string
     githubUrl?: string
-    feedback?: SiteFeedbackConfig
     friendLinks: FriendLinkItem[]
   }
   stats: {
