@@ -115,12 +115,12 @@ export const STATUS_LABEL: Record<StoryStatus, string> = {
 export type SortKey = 'heat' | 'reply' | 'agree' | 'collect' | 'newest' | 'oldest'
 
 export const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
-  { key: 'heat', label: '综合热度' },
-  { key: 'reply', label: '回复最多' },
-  { key: 'agree', label: '点赞最高' },
-  { key: 'collect', label: '收藏最多' },
-  { key: 'newest', label: '最新发布' },
-  { key: 'oldest', label: '最早发布' },
+  { key: 'heat', label: '原帖综合热度' },
+  { key: 'reply', label: '原帖回复最多' },
+  { key: 'agree', label: '原帖点赞最高' },
+  { key: 'collect', label: '原帖收藏最多' },
+  { key: 'newest', label: '原帖最新发布' },
+  { key: 'oldest', label: '原帖最早发布' },
 ]
 
 export function formatCompactNumber(num: number): string {

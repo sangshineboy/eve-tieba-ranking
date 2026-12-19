@@ -254,7 +254,7 @@ export function BookCard({
             )}
           </div>
 
-          {/* Wrapped Paper Obi Band (腰封：排位 + 综合热度) */}
+          {/* Wrapped Paper Obi Band (腰封：排位 + 原帖综合热度) */}
           <div
             className={`book-obi relative z-10 mb-2 sm:mb-2.5 flex shrink-0 items-center justify-between gap-1 pl-[18px] pr-2.5 py-1.5 sm:pl-[23px] sm:pr-3.5 sm:py-2 ${obiClass}`}
           >
@@ -266,7 +266,7 @@ export function BookCard({
             </span>
             <span
               className="tabular-nums inline-flex shrink-0 items-center gap-0.5 text-[11px] sm:text-xs font-bold leading-none whitespace-nowrap"
-              title={`综合热度 ${story.heatScore.toLocaleString('zh-CN')}`}
+              title={`原帖综合热度 ${story.heatScore.toLocaleString('zh-CN')}`}
             >
               <Flame
                 aria-hidden="true"

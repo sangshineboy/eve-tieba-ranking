@@ -1,14 +1,14 @@
 {
   "schemaVersion": "eve-tieba-ranking-v1",
   "formulaId": "tieba-heat-v1",
-  "formulaText": "综合热度 = 回复 × 12 + 点赞 × 5 + 收藏 × 18 + 浏览 × 0.08",
-  "generatedAt": "2026-12-17T14:03:07.927Z",
+  "formulaText": "原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08",
+  "generatedAt": "2026-12-19T06:28:06.556Z",
   "snapshotDate": "2026-12-13",
   "site": {
-    "name": "星海漫游笔记 · 贴吧榜",
+    "name": "星海漫游笔记 · 故事集",
     "siteEn": "Xinghai Notes · Story List",
-    "subtitle": "星海漫游笔记 · 贴吧榜",
-    "description": "星海漫游笔记 · 贴吧榜，整理个人喜爱的太空科幻经典故事与公开帖子目录，先看原创梗概再前往原平台阅读。",
+    "subtitle": "星海漫游笔记 · 故事集",
+    "description": "星海漫游笔记 · 故事集，整理个人喜爱的太空科幻经典故事与公开帖子目录，先看原创梗概再前往原平台阅读。",
     "footerIntro": "本站为个人日常学习与阅读随笔记录网站，仅作个人记录与非商业性交流使用。",
     "githubUrl": "https://github.com/sangshineboy/eve-tieba-ranking",
     "friendLinks": [

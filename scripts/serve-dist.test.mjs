@@ -84,22 +84,22 @@ test('detectDeviceEnv distinguishes independent QQ Browser from in-app QQ and de
   const qqBrowserEnv = detectDeviceEnv(qqBrowserUa)
   assert.equal(qqBrowserEnv.isMobile, true)
   assert.equal(qqBrowserEnv.isInAppBrowser, false)
-  assert.equal(shouldAttemptTiebaApp('auto', qqBrowserEnv), true)
+  assert.equal(shouldAttemptTiebaApp('app', qqBrowserEnv), true)
   assert.equal(shouldAttemptTiebaApp('web', qqBrowserEnv), false)
 
   const qqInAppEnv = detectDeviceEnv(qqInAppUa)
   assert.equal(qqInAppEnv.isMobile, true)
   assert.equal(qqInAppEnv.isInAppBrowser, true)
-  assert.equal(shouldAttemptTiebaApp('auto', qqInAppEnv), false)
+  assert.equal(shouldAttemptTiebaApp('app', qqInAppEnv), false)
 
   const wechatEnv = detectDeviceEnv(wechatUa)
   assert.equal(wechatEnv.isInAppBrowser, true)
-  assert.equal(shouldAttemptTiebaApp('auto', wechatEnv), false)
+  assert.equal(shouldAttemptTiebaApp('app', wechatEnv), false)
 
   const desktopEnv = detectDeviceEnv(desktopUa)
   assert.equal(desktopEnv.isMobile, false)
   assert.equal(desktopEnv.supportsAndroidIntent, false)
-  assert.equal(shouldAttemptTiebaApp('auto', desktopEnv), false)
+  assert.equal(shouldAttemptTiebaApp('app', desktopEnv), false)
 })
 
 test('getTiebaAnchorProps selects native Android intent, iOS scheme, or web URL properly', () => {
@@ -116,7 +116,8 @@ test('getTiebaAnchorProps selects native Android intent, iOS scheme, or web URL 
 
   const androidChromeEnv = detectDeviceEnv(androidChromeUa)
   assert.equal(androidChromeEnv.supportsAndroidIntent, true)
-  const androidProps = getTiebaAnchorProps(tid, 'auto', androidChromeEnv)
+  assert.equal(shouldAttemptTiebaApp('auto', androidChromeEnv), false)
+  const androidProps = getTiebaAnchorProps(tid, 'app', androidChromeEnv)
   assert.equal(androidProps.strategy, 'android-intent')
   assert.equal(androidProps.href, getTiebaAndroidIntentUrl(tid))
   assert.equal(androidProps.target, undefined)
@@ -131,19 +132,19 @@ test('getTiebaAnchorProps selects native Android intent, iOS scheme, or web URL 
 
   const iosEnv = detectDeviceEnv(iosSafariUa)
   assert.equal(iosEnv.supportsAndroidIntent, false)
-  const iosProps = getTiebaAnchorProps(tid, 'auto', iosEnv)
+  const iosProps = getTiebaAnchorProps(tid, 'app', iosEnv)
   assert.equal(iosProps.strategy, 'scheme')
   assert.equal(iosProps.href, getTiebaAppSchemeUrl(tid))
   assert.equal(iosProps.target, undefined)
 
   const qqBrowserEnv = detectDeviceEnv(qqBrowserUa)
   assert.equal(qqBrowserEnv.supportsAndroidIntent, false)
-  const qqProps = getTiebaAnchorProps(tid, 'auto', qqBrowserEnv)
+  const qqProps = getTiebaAnchorProps(tid, 'app', qqBrowserEnv)
   assert.equal(qqProps.strategy, 'scheme')
   assert.equal(qqProps.href, getTiebaAppSchemeUrl(tid))
 
   const desktopEnv = detectDeviceEnv(desktopUa)
-  const desktopProps = getTiebaAnchorProps(tid, 'auto', desktopEnv)
+  const desktopProps = getTiebaAnchorProps(tid, 'app', desktopEnv)
   assert.equal(desktopProps.strategy, 'web')
   assert.equal(desktopProps.href, getTiebaWebUrl(tid))
   assert.equal(desktopProps.target, '_blank')

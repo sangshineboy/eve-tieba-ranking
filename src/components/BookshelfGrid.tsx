@@ -131,7 +131,7 @@ export function BookshelfGrid({
                     >
                       <span
                         className="tabular-nums truncate font-mono opacity-85"
-                        title={`发帖日期：${story.createDate} · 楼主：${story.author}`}
+                        title={`原帖发布时间：${story.createDate} · 原帖作者：${story.author}`}
                       >
                         <span className="sm:hidden">{story.createDate.slice(0, 7)}</span>
                         <span className="hidden sm:inline">{story.createDate}</span>
@@ -167,7 +167,7 @@ export function BookshelfGrid({
                           title={useAppLabel ? '使用贴吧 App 阅读原帖' : '前往百度贴吧阅读原帖'}
                           className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-amber-900 hover:text-amber-700 dark:text-sky-300 dark:hover:text-amber-300 transition-colors whitespace-nowrap"
                         >
-                          <span>原帖</span>
+                          <span>原文</span>
                           {useAppLabel ? (
                             <Smartphone className="h-3 w-3 shrink-0" aria-hidden="true" />
                           ) : (

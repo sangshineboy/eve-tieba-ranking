@@ -1,9 +1,9 @@
 /**
  * 百度贴吧双端智能跳转工具
  *
- * - 桌面网页端 / 手动「始终网页」/ 微信、QQ 等内置浏览器：
+ * - 默认网页模式 / 桌面网页端/ 微信、QQ 等内置浏览器：
  *   直接在新标签页打开 https://tieba.baidu.com/p/<tid>
- * - Android Chrome / Edge（支持原生 intent://）：
+ * - 手动选择 App 后，Android Chrome / Edge（支持原生 intent://）：
  *   直接通过原生 <a href="intent://...#Intent;scheme=com.baidu.tieba;package=com.baidu.tieba;S.browser_fallback_url=...;end">
  *   触发，不调用 preventDefault()，也不做 1.35 秒强行 JS 回退，避免 Chrome 拦截或打断系统确认弹窗后落入贴吧移动页触发 APK 下载
  * - iOS Safari 及其他手机独立浏览器：
@@ -11,7 +11,7 @@
  *   取消强行超时重定向，若未离开页面则由 UI 提供「网页版打开 / 复制链接」手动兜底
  */
 
-export type LinkOpenMode = 'auto' | 'web'
+export type LinkOpenMode = 'app' | 'web'
 
 export type TiebaLinkStrategy = 'web' | 'android-intent' | 'scheme'
 
@@ -78,7 +78,7 @@ export function getTiebaAndroidIntentUrl(tid: number): string {
 }
 
 export function shouldAttemptTiebaApp(mode: LinkOpenMode, env: DeviceEnv): boolean {
-  return mode === 'auto' && env.isMobile && !env.isInAppBrowser
+  return mode === 'app' && env.isMobile && !env.isInAppBrowser
 }
 
 export function getTiebaAnchorProps(

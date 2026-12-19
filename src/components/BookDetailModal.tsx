@@ -167,7 +167,7 @@ function BookPageSnapshot({
               <span>·</span>
               <span>{story.readHint}</span>
               <span>·</span>
-              <span>楼主：{story.author}</span>
+              <span>原帖作者：{story.author}</span>
             </div>
             {story.displayTitle !== story.title && (
               <p className="mt-1.5 text-xs text-[var(--text-muted)] break-words">
@@ -251,23 +251,23 @@ function BookPageSnapshot({
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-muted)]">
             <span className="tabular-nums inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary-soft)] px-2 py-1 font-bold text-[var(--accent-primary)]">
               <Flame className="h-3.5 w-3.5 shrink-0" />
-              <span>热度 {story.heatScore.toLocaleString('zh-CN')}</span>
+              <span>原帖热度 {story.heatScore.toLocaleString('zh-CN')}</span>
             </span>
             <span className="tabular-nums inline-flex items-center gap-1">
               <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-              {formatCompactNumber(story.metrics.reply_num)} 回复
+              原帖回复 {formatCompactNumber(story.metrics.reply_num)}
             </span>
             <span className="tabular-nums inline-flex items-center gap-1">
               <ThumbsUp className="h-3.5 w-3.5 shrink-0" />
-              {formatCompactNumber(story.metrics.agree)} 赞
+              原帖点赞 {formatCompactNumber(story.metrics.agree)}
             </span>
             <span className="tabular-nums inline-flex items-center gap-1">
               <Bookmark className="h-3.5 w-3.5 shrink-0" />
-              {formatCompactNumber(story.metrics.collect_num)} 藏
+              原帖收藏 {formatCompactNumber(story.metrics.collect_num)}
             </span>
             <span className="tabular-nums inline-flex items-center gap-1">
               <Eye className="h-3.5 w-3.5 shrink-0" />
-              {formatCompactNumber(story.metrics.view_num)} 阅
+              原帖浏览 {formatCompactNumber(story.metrics.view_num)}
             </span>
           </div>
         </div>
@@ -752,7 +752,7 @@ export function BookDetailModal({
                   <span>·</span>
                   <span>{story.readHint}</span>
                   <span>·</span>
-                  <span>楼主：{story.author}</span>
+                  <span>原帖作者：{story.author}</span>
                 </div>
                 {story.displayTitle !== story.title && (
                   <p className="mt-1.5 text-xs text-[var(--text-muted)] break-words">
@@ -865,38 +865,38 @@ export function BookDetailModal({
                     type="button"
                     onClick={() => setShowBreakdown((v) => !v)}
                     className="tabular-nums inline-flex items-center gap-1 rounded-md bg-[var(--accent-primary-soft)] px-2 py-1 font-bold text-[var(--accent-primary)] hover:opacity-90 transition-opacity cursor-pointer"
-                    title="点击展开综合热度构成"
+                    title="点击展开原帖综合热度构成"
                   >
                     <Flame className="h-3.5 w-3.5 shrink-0" />
-                    <span>热度 {story.heatScore.toLocaleString('zh-CN')}</span>
+                    <span>原帖热度 {story.heatScore.toLocaleString('zh-CN')}</span>
                     {showBreakdown ? (
                       <ChevronUp className="h-3 w-3 shrink-0" />
                     ) : (
                       <ChevronDown className="h-3 w-3 shrink-0" />
                     )}
                   </button>
-                  <span className="tabular-nums inline-flex items-center gap-1" title="回复数">
+                  <span className="tabular-nums inline-flex items-center gap-1" title="原帖回复数">
                     <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-                    {formatCompactNumber(story.metrics.reply_num)} 回复
+                    原帖回复 {formatCompactNumber(story.metrics.reply_num)}
                   </span>
-                  <span className="tabular-nums inline-flex items-center gap-1" title="点赞数">
+                  <span className="tabular-nums inline-flex items-center gap-1" title="原帖点赞数">
                     <ThumbsUp className="h-3.5 w-3.5 shrink-0" />
-                    {formatCompactNumber(story.metrics.agree)} 赞
+                    原帖点赞 {formatCompactNumber(story.metrics.agree)}
                   </span>
-                  <span className="tabular-nums inline-flex items-center gap-1" title="收藏数">
+                  <span className="tabular-nums inline-flex items-center gap-1" title="原帖收藏数">
                     <Bookmark className="h-3.5 w-3.5 shrink-0" />
-                    {formatCompactNumber(story.metrics.collect_num)} 藏
+                    原帖收藏 {formatCompactNumber(story.metrics.collect_num)}
                   </span>
-                  <span className="tabular-nums inline-flex items-center gap-1" title="浏览量">
+                  <span className="tabular-nums inline-flex items-center gap-1" title="原帖浏览量">
                     <Eye className="h-3.5 w-3.5 shrink-0" />
-                    {formatCompactNumber(story.metrics.view_num)} 阅
+                    原帖浏览 {formatCompactNumber(story.metrics.view_num)}
                   </span>
                 </div>
 
                 {showBreakdown && (
                   <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-secondary)]">
-                      <span className="font-semibold">综合热度拆解（tieba-heat-v1）</span>
+                      <span className="font-semibold">原帖综合热度拆解（tieba-heat-v1）</span>
                       <span className="tabular-nums text-[var(--text-muted)]">tid: {story.tid}</span>
                     </div>
                     <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
@@ -1073,7 +1073,7 @@ export function BookDetailModal({
                   ) : (
                     <>
                       <ExternalLink className="h-4 w-4 shrink-0" />
-                      <span>去贴吧看原帖</span>
+                      <span>去贴吧读原文</span>
                     </>
                   )}
                 </a>

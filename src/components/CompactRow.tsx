@@ -119,15 +119,15 @@ export function CompactRow({
             <Flame className="h-3 w-3 shrink-0" />
             {story.heatScore.toLocaleString('zh-CN')}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-0.5" title="回复数">
+          <span className="inline-flex shrink-0 items-center gap-0.5" title="原帖回复数">
             <MessageSquare className="h-3 w-3 shrink-0" />
             {formatCompactNumber(story.metrics.reply_num)}
           </span>
-          <span className="hidden sm:inline-flex shrink-0 items-center gap-0.5" title="点赞数">
+          <span className="hidden sm:inline-flex shrink-0 items-center gap-0.5" title="原帖点赞数">
             <ThumbsUp className="h-3 w-3 shrink-0" />
             {formatCompactNumber(story.metrics.agree)}
           </span>
-          <span className="hidden md:inline-flex shrink-0 items-center gap-0.5" title="收藏数">
+          <span className="hidden md:inline-flex shrink-0 items-center gap-0.5" title="原帖收藏数">
             <Bookmark className="h-3 w-3 shrink-0" />
             {formatCompactNumber(story.metrics.collect_num)}
           </span>
@@ -170,7 +170,7 @@ export function CompactRow({
           ) : (
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
           )}
-          <span className="hidden sm:inline">原帖</span>
+          <span className="hidden sm:inline">原文</span>
         </a>
       </div>
     </div>

@@ -13,7 +13,7 @@ const CROSS_SITE_NAMES: Record<string, string> = {
   'www.xn--eve-0i3e503eduh.top': '星海漫游笔记',
   'tools.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 工具箱',
   'videos.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 视频榜',
-  'tieba.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 贴吧榜',
+  'tieba.xn--eve-0i3e503eduh.top': '星海漫游笔记 · 故事集',
 }
 
 function resolveFriendLinkTitle(link: FriendLinkItem): string {

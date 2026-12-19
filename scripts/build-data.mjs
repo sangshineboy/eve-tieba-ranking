@@ -406,7 +406,7 @@ export function build() {
   const payload = {
     schemaVersion: 'eve-tieba-ranking-v1',
     formulaId: FORMULA_ID,
-    formulaText: `综合热度 = 回复 × ${WEIGHTS.reply} + 点赞 × ${WEIGHTS.agree} + 收藏 × ${WEIGHTS.collect} + 浏览 × ${WEIGHTS.view}`,
+    formulaText: `原帖综合热度 = 原帖回复 × ${WEIGHTS.reply} + 原帖点赞 × ${WEIGHTS.agree} + 原帖收藏 × ${WEIGHTS.collect} + 原帖浏览 × ${WEIGHTS.view}`,
     generatedAt: new Date().toISOString(),
     snapshotDate: siteConfig.snapshotDate,
     site: {

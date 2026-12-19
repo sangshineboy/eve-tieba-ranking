@@ -1,0 +1,56 @@
+name: Deploy to Alibaba Cloud (BT Panel)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-alibabacloud
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static site
+        run: pnpm build
+
+      - name: Deploy dist to Alibaba Cloud via SSH/rsync
+        uses: easingthemes/ssh-deploy@v5.1.2
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER || 'root' }}
+          SOURCE: "dist/"
+          TARGET: "/www/wwwroot/eve-tieba-ranking"
+          ARGS: "-rltgoDzvO --delete --exclude=.user.ini --exclude=.well-known --exclude=.htaccess"
+
+      - name: Verify deployed site availability
+        if: ${{ vars.HEALTHCHECK_URL != '' }}
+        env:
+          HEALTHCHECK_URL: ${{ vars.HEALTHCHECK_URL }}
+        run: curl -fsSL --retry 3 --retry-delay 5 --max-time 15 -o /dev/null "$HEALTHCHECK_URL"

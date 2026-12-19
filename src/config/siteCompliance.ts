@@ -1,4 +1,4 @@
-export const SITE_NAME = '星海漫游笔记 · 贴吧榜'
+export const SITE_NAME = '星海漫游笔记 · 故事集'
 export const BRAND_NAME = '星海漫游笔记'
 
 export const CONTACT_EMAIL = 'sangshineboy@qq.com'
@@ -9,7 +9,7 @@ export const QQ_GROUP_URL = 'https://qm.qq.com/q/EPRc1bJbCU'
 // 仅当项目有公开仓库时填写；留空则隐藏反馈弹窗里的 GitHub Issue 卡片
 export const GITHUB_REPO_URL = 'https://github.com/sangshineboy/eve-tieba-ranking'
 
-export const ICP_NUMBER = '待补全：X ICP备XXXXXXXX号-1'
+export const ICP_NUMBER = '苏ICP备2026104062号-1'
 export const ICP_URL = 'https://beian.miit.gov.cn/'
 
 // 预留公安备案号，非空时页脚自动渲染

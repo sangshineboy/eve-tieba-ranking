@@ -85,7 +85,7 @@ function parseViewMode(value: unknown): ViewMode | null {
 }
 
 function parseOpenMode(value: unknown): LinkOpenMode | null {
-  return value === 'auto' || value === 'web' ? value : null
+  return value === 'app' || value === 'web' ? value : null
 }
 
 function parseReadTids(value: unknown): number[] | null {
@@ -125,7 +125,7 @@ export default function App() {
     readLocalStorage<ViewMode>(LS_VIEW, 'shelf', parseViewMode),
   )
   const [openMode, setOpenMode] = useState<LinkOpenMode>(() =>
-    readLocalStorage<LinkOpenMode>(LS_OPEN_MODE, 'auto', parseOpenMode),
+    readLocalStorage<LinkOpenMode>(LS_OPEN_MODE, 'web', parseOpenMode),
   )
   const [readTids, setReadTids] = useState<number[]>(() =>
     readLocalStorage<number[]>(LS_READ_TIDS, [], parseReadTids),
@@ -335,7 +335,7 @@ export default function App() {
         return
       }
 
-      if (deviceEnv.isMobile && deviceEnv.isInAppBrowser && openMode === 'auto') {
+      if (deviceEnv.isMobile && deviceEnv.isInAppBrowser && openMode === 'app') {
         showToast('内置浏览器不支持直唤贴吧 App，若提示下载可复制链接', {
           fallbackTid: tid,
           durationMs: 5500,
@@ -656,7 +656,7 @@ export default function App() {
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-xs">
               <span aria-hidden="true" className="text-base sm:text-lg font-black leading-none">
-                贴
+                书
               </span>
             </div>
             <div className="min-w-0">
@@ -668,7 +668,7 @@ export default function App() {
                   <span>{BRAND_NAME}</span>
                   <span className="text-[11px] font-semibold text-[var(--text-muted)] sm:text-sm">
                     {' '}
-                    · 贴吧榜
+                    · 故事集
                   </span>
                 </h1>
               </div>
@@ -720,7 +720,10 @@ export default function App() {
       </header>
 
       <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-5 py-3.5 sm:py-5 space-y-4">
-        {/* Compact Bookshelf Filter Toolbar */}
+        <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
+          <p>站长精选百度贴吧公开故事并撰写梗概。本站不提供发帖、评论或私信功能，阅读原文和参与讨论请前往百度贴吧。</p>
+          <p>回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算。「我的收藏」仅保存在本机。</p>
+        </div>
         <section
           ref={filterRef}
           className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-3 sm:px-4 sm:py-3.5 space-y-2.5"
@@ -759,7 +762,7 @@ export default function App() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="搜书名、势力、楼主…（/）"
+                  placeholder="搜书名、势力、原帖作者…（/）"
                   className="h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] pl-8 pr-7 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
                 />
                 {query && (
@@ -876,19 +879,19 @@ export default function App() {
                     ) : (
                       <Monitor className="h-3.5 w-3.5 shrink-0" />
                     )}
-                    <span>{deviceEnv.label}</span>
+                    <span>{openMode === 'web' ? '在新标签页阅读百度贴吧原文' : deviceEnv.label}</span>
                   </span>
-                  <div className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+                  {deviceEnv.isMobile && !deviceEnv.isInAppBrowser && (<div className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
                     <button
                       type="button"
-                      onClick={() => setOpenMode('auto')}
+                      onClick={() => setOpenMode('app')}
                       className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        openMode === 'auto'
+                        openMode === 'app'
                           ? 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
                           : 'text-[var(--text-muted)]'
                       }`}
                     >
-                      自动适配
+                      优先使用贴吧 App
                     </button>
                     <button
                       type="button"
@@ -901,19 +904,19 @@ export default function App() {
                     >
                       始终网页
                     </button>
-                  </div>
+                  </div>)}
                 </div>
                 <span className="tabular-nums text-[var(--text-muted)]">
-                  数据快照：{payload?.snapshotDate ?? '加载中'}
+                  原帖数据快照：{payload?.snapshotDate ?? '加载中'}
                 </span>
               </div>
 
               <div className="font-semibold text-[var(--text-primary)]">
                 {payload?.formulaText ??
-                  '综合热度 = 回复 × 12 + 点赞 × 5 + 收藏 × 18 + 浏览 × 0.08'}
+                  '原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08'}
               </div>
               <p>
-                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看完整剧情梗概、时间线与四项热度构成，或直接点书架搁板「原帖」跳往百度贴吧。
+                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看完整剧情梗概、时间线与四项热度构成，或直接点书架搁板「原文」跳往百度贴吧。
               </p>
             </div>
           )}
@@ -963,7 +966,7 @@ export default function App() {
             <span className="tabular-nums">
               共 <strong className="text-[var(--text-primary)]">{filteredStories.length}</strong> 本
               · 按{SORT_OPTIONS.find((o) => o.key === sortBy)?.label}
-              <span className="hidden sm:inline"> · 点击书封翻看完整梗概，或点搁板「原帖」直达贴吧</span>
+              <span className="hidden sm:inline"> · 点击书封翻看完整梗概，或点搁板「原文」直达贴吧</span>
             </span>
             {hasActiveFilters && (
               <button
