@@ -8,6 +8,7 @@ import {
   type TouchEvent,
 } from 'react'
 import {
+  Volume2, VolumeX,
   Bookmark,
   BookOpen,
   Check,
@@ -76,6 +77,8 @@ interface BookDetailModalProps {
   deviceEnv: DeviceEnv
   openMode: LinkOpenMode
   onClose: () => void
+  soundOn: boolean
+  onToggleSound: () => void
   onPrev?: () => void
   onNext?: () => void
   onRandomNext?: () => void
@@ -301,6 +304,8 @@ export function BookDetailModal({
   deviceEnv,
   openMode,
   onClose,
+  soundOn,
+  onToggleSound,
   onPrev,
   onNext,
   onRandomNext,
@@ -445,10 +450,10 @@ export function BookDetailModal({
         requestClose()
       } else if (e.key === 'ArrowLeft' && hasPrev && !isClosing) {
         onPrev?.()
-      } else if (e.key === 'ArrowRight' && !isClosing) {
+      } else if (e.key === 'ArrowRight' && hasNext && !isClosing) {
         if (mode === 'random') {
           onRandomNext?.()
-        } else if (hasNext) {
+        } else {
           onNext?.()
         }
       }
@@ -477,7 +482,7 @@ export function BookDetailModal({
   const showCoverLeaf = activeEffect === 'cover-open' || isClosing
   const showPaperLeaf = !isClosing && (activeEffect === 'paper-next' || activeEffect === 'paper-prev')
   const canSwipePrev = hasPrev
-  const canSwipeNext = mode === 'random' ? Boolean(onRandomNext) : hasNext
+  const canSwipeNext = hasNext && (mode === 'random' ? Boolean(onRandomNext) : Boolean(onNext))
   const canSwipeAny = canSwipePrev || canSwipeNext
 
   const resetSwipe = () => {
@@ -486,7 +491,7 @@ export function BookDetailModal({
   }
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    if (isClosing || !canSwipeAny || e.touches.length !== 1) return
+    if (isClosing || e.touches.length !== 1) return
     const touch = e.touches[0]
     swipeRef.current = {
       startX: touch.clientX,
@@ -592,16 +597,16 @@ export function BookDetailModal({
         }`}
       />
 
-      {/* 3D Book Perspective Stage (no overflow-hidden so cover can swing past left spine) */}
+      {/* 3D Book Perspective Stage (fixed consistent page height across all books) */}
       <div
-        className={`book-modal-stage relative w-full max-w-2xl max-h-[90dvh] ${
+        className={`book-modal-stage relative h-[min(620px,84dvh)] sm:h-[min(640px,86dvh)] w-full max-w-2xl ${
           isClosing ? 'book-modal-stage-close' : 'book-modal-stage-open'
         }`}
         style={stageStyle}
       >
         {/* Opened Book Page Shell */}
         <div
-          className="book-modal-page touch-pan-y relative flex w-full max-h-[90dvh] overflow-hidden rounded-l-[4px] rounded-r-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+          className="book-modal-page touch-pan-y relative flex h-full w-full overflow-hidden rounded-l-[4px] rounded-r-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
           style={pageDragStyle}
           onClick={(e) => e.stopPropagation()}
           onTouchStart={handleTouchStart}
@@ -637,7 +642,9 @@ export function BookDetailModal({
                       : mode === 'random'
                         ? '再换一本'
                         : '下一本'
-                    : '已是最后一本'}
+                    : mode === 'random'
+                      ? '当前筛选仅有这一本'
+                      : '已是最后一本'}
               </span>
               {swipeDrag.direction === 'next' && <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
             </div>
@@ -658,7 +665,7 @@ export function BookDetailModal({
           <div aria-hidden="true" className={`w-[5px] sm:w-[6px] shrink-0 ${catMeta.spineClass}`} />
 
           {/* Main Book Page Column */}
-          <div className="relative flex min-w-0 flex-1 flex-col max-h-[90dvh]">
+          <div className="relative flex h-full min-w-0 flex-1 flex-col">
             {/* Soft Inner Spine Gutter Shadow */}
             <div
               aria-hidden="true"
@@ -697,6 +704,16 @@ export function BookDetailModal({
                     左右滑动切书
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={onToggleSound}
+                  aria-label="翻页音效"
+                  aria-pressed={soundOn}
+                  title={soundOn ? '关闭翻页音效' : '开启翻页音效'}
+                  className="cursor-pointer rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
+                >
+                  {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                </button>
                 <button
                   ref={closeButtonRef}
                   type="button"
@@ -970,12 +987,18 @@ export function BookDetailModal({
                     <button
                       type="button"
                       onClick={onRandomNext}
-                      disabled={isClosing}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-40"
+                      disabled={!hasNext || isClosing}
+                      title={hasNext ? '再换一本（→）' : '当前筛选仅有这一本'}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Dices className="h-3.5 w-3.5 shrink-0" />
                       <span>再换一本</span>
                     </button>
+                    {!hasNext && (
+                      <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">
+                        当前筛选仅有这一本
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">

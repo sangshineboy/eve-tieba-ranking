@@ -1,3 +1,4 @@
+import { soundEnabled, playPageTurn, saveSound } from './utils/pageSound'
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
   ArrowUp,
@@ -491,16 +492,34 @@ export default function App() {
     return counts
   }, [payload, forumFilter])
 
-  const pickRandomStory = useCallback(() => {
-    const pool = filteredStories.length > 0 ? filteredStories : payload?.stories ?? []
-    if (pool.length === 0) return
+  const [soundOn, setSoundOn] = useState(soundEnabled)
+
+  const randomPool = useMemo(
+    () => (filteredStories.length > 0 ? filteredStories : payload?.stories ?? []),
+    [filteredStories, payload],
+  )
+
+  const canRandomNext = useMemo(() => {
+    if (randomPool.length === 0) return false
     const currentTid = activeModal?.story.tid
-    const unreadPool = pool.filter((s) => !readSet.has(s.tid) && s.tid !== currentTid)
+    if (currentTid === undefined) return true
+    return randomPool.some((s) => s.tid !== currentTid)
+  }, [randomPool, activeModal])
+
+  const pickRandomStory = useCallback(() => {
+    if (randomPool.length === 0) return
+    const currentTid = activeModal?.story.tid
+    const unreadPool = randomPool.filter((s) => !readSet.has(s.tid) && s.tid !== currentTid)
     const candidates =
-      unreadPool.length > 0 ? unreadPool : pool.filter((s) => s.tid !== currentTid)
-    const targetPool = candidates.length > 0 ? candidates : pool
+      unreadPool.length > 0 ? unreadPool : randomPool.filter((s) => s.tid !== currentTid)
+    const targetPool = candidates.length > 0 ? candidates : randomPool
     const picked = targetPool[Math.floor(Math.random() * targetPool.length)]
 
+    if (currentTid === picked.tid) {
+      showToast('当前筛选仅有这一本')
+      return
+    }
+    if (currentTid && soundOn) playPageTurn()
     if (activeModal?.mode === 'random') {
       setRandomHistory((prev) => {
         const base = prev.index >= 0 ? prev.items.slice(0, prev.index + 1) : []
@@ -517,7 +536,7 @@ export default function App() {
       transition: 'random',
       nonce: modalNonceRef.current,
     })
-  }, [filteredStories, payload, readSet, activeModal])
+  }, [randomPool, readSet, activeModal, soundOn, showToast])
 
   const activeModalIndex = useMemo(() => {
     if (!activeModal) return -1
@@ -532,6 +551,7 @@ export default function App() {
     const targetIndex = randomHistory.index - 1
     const target = randomHistory.items[targetIndex]
     if (!target) return
+    if (soundOn) playPageTurn()
     setRandomHistory((prev) => ({ ...prev, index: targetIndex }))
     modalNonceRef.current += 1
     setActiveModal({
@@ -542,10 +562,11 @@ export default function App() {
       transition: 'prev',
       nonce: modalNonceRef.current,
     })
-  }, [activeModal, activeModalIndex, randomHistory])
+  }, [activeModal, activeModalIndex, randomHistory, soundOn])
 
   const handleModalPrev = useCallback(() => {
     if (activeModalIndex > 0) {
+      if (soundOn) playPageTurn()
       modalNonceRef.current += 1
       setActiveModal({
         story: filteredStories[activeModalIndex - 1],
@@ -556,10 +577,11 @@ export default function App() {
         nonce: modalNonceRef.current,
       })
     }
-  }, [activeModalIndex, filteredStories])
+  }, [activeModalIndex, filteredStories, soundOn])
 
   const handleModalNext = useCallback(() => {
     if (activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1) {
+      if (soundOn) playPageTurn()
       modalNonceRef.current += 1
       setActiveModal({
         story: filteredStories[activeModalIndex + 1],
@@ -570,7 +592,7 @@ export default function App() {
         nonce: modalNonceRef.current,
       })
     }
-  }, [activeModalIndex, filteredStories])
+  }, [activeModalIndex, filteredStories, soundOn])
 
   const resetFilters = () => {
     setForumFilter('all')
@@ -721,7 +743,11 @@ export default function App() {
 
       <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-5 py-3.5 sm:py-5 space-y-4">
         <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          <p>站长精选百度贴吧公开故事并撰写梗概。本站不提供发帖、评论或私信功能，阅读原文和参与讨论请前往百度贴吧。</p>
+          <aside className="mb-2 rounded-lg border-l-4 border-[var(--accent-primary)] bg-[var(--bg-quote)] px-3 py-2 text-[var(--text-primary)]">
+            <strong className="mr-2 text-[var(--accent-primary)]">安静看帖，请勿挖坟</strong>
+            书架收录了不少早年的名帖，请别回复顶帖，以免打乱吧内讨论。喜欢的故事可以收藏，想聊往事可以另开新帖。
+          </aside>
+          <p>站长精选百度贴吧公开故事并撰写梗概。本站不提供发帖、评论或私信功能，阅读原文请前往百度贴吧。</p>
           <p>回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算。「我的收藏」仅保存在本机。</p>
         </div>
         <section
@@ -1107,12 +1133,21 @@ export default function App() {
         transition={activeModal?.transition ?? 'open'}
         transitionNonce={activeModal?.nonce ?? 0}
         hasPrev={activeModal?.mode === 'random' ? canRandomPrev : activeModalIndex > 0}
-        hasNext={activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1}
+        hasNext={
+          activeModal?.mode === 'random'
+            ? canRandomNext
+            : activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1
+        }
         deviceEnv={deviceEnv}
         openMode={openMode}
         onClose={handleCloseModal}
         onPrev={activeModal?.mode === 'random' ? handleRandomPrev : handleModalPrev}
         onNext={handleModalNext}
+        soundOn={soundOn}
+        onToggleSound={() => {
+          saveSound(!soundOn)
+          setSoundOn(!soundOn)
+        }}
         onRandomNext={pickRandomStory}
         onOpenTieba={handleOpenTieba}
         onMarkRead={handleMarkRead}

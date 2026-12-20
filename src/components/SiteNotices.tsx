@@ -84,7 +84,7 @@ export function SiteNotices({ onShowFullNotice }: SiteNoticesProps) {
         title="关于本站"
         icon={<Info aria-hidden="true" className="size-5 shrink-0 text-[var(--accent-primary)]" />}
       >
-        <div className="space-y-4 px-4 py-5 text-sm leading-relaxed text-[var(--text-secondary)] sm:px-5">
+        <div className="text-left space-y-4 px-4 py-5 text-sm leading-relaxed text-[var(--text-secondary)] sm:px-5">
           {ABOUT_SITE_TEXT.split('\n').map((paragraph) => (
             <p key={paragraph} className="break-words">
               {paragraph}
