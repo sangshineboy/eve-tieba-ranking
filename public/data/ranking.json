@@ -2,7 +2,7 @@
   "schemaVersion": "eve-tieba-ranking-v1",
   "formulaId": "tieba-heat-v1",
   "formulaText": "原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08",
-  "generatedAt": "2026-12-20T13:05:59.528Z",
+  "generatedAt": "2026-12-20T13:45:07.980Z",
   "snapshotDate": "2026-12-13",
   "site": {
     "name": "星海漫游笔记 · 故事集",

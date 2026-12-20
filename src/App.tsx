@@ -42,6 +42,7 @@ type ActiveModal = {
   story: StoryItem
   previousStory?: StoryItem
   previousDisplayRank?: number
+  browseIndex?: number
   mode: 'browse' | 'random'
   origin?: BookOpenOrigin
   transition: BookModalTransition
@@ -295,9 +296,11 @@ export default function App() {
     }
   }, [favoriteTids])
 
-  // Keyboard shortcut '/' to focus search
+  // Keyboard shortcut '/' to focus search (paused when any modal/dialog is open)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (activeModal !== null || noticeMode !== null) return
+      if (friendLinksDialogRef.current?.open) return
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
@@ -306,7 +309,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [activeModal, noticeMode])
 
   const handleMarkRead = useCallback((storyTid: number) => {
     setReadTids((prev) => (prev.includes(storyTid) ? prev : [...prev, storyTid]))
@@ -390,17 +393,6 @@ export default function App() {
   const handleSelectTag = useCallback((tag: string) => {
     setQuery(tag)
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
-
-  const handleSelectStory = useCallback((story: StoryItem, origin?: BookOpenOrigin) => {
-    modalNonceRef.current += 1
-    setActiveModal({
-      story,
-      mode: 'browse',
-      origin,
-      transition: 'open',
-      nonce: modalNonceRef.current,
-    })
   }, [])
 
   const handleCloseModal = useCallback(() => {
@@ -494,10 +486,7 @@ export default function App() {
 
   const [soundOn, setSoundOn] = useState(soundEnabled)
 
-  const randomPool = useMemo(
-    () => (filteredStories.length > 0 ? filteredStories : payload?.stories ?? []),
-    [filteredStories, payload],
-  )
+  const randomPool = filteredStories
 
   const canRandomNext = useMemo(() => {
     if (randomPool.length === 0) return false
@@ -506,8 +495,16 @@ export default function App() {
     return randomPool.some((s) => s.tid !== currentTid)
   }, [randomPool, activeModal])
 
+  const activeModalIndex = useMemo(() => {
+    if (!activeModal) return -1
+    return filteredStories.findIndex((s) => s.tid === activeModal.story.tid)
+  }, [activeModal, filteredStories])
+
   const pickRandomStory = useCallback(() => {
-    if (randomPool.length === 0) return
+    if (randomPool.length === 0) {
+      showToast('当前筛选没有可选故事')
+      return
+    }
     const currentTid = activeModal?.story.tid
     const unreadPool = randomPool.filter((s) => !readSet.has(s.tid) && s.tid !== currentTid)
     const candidates =
@@ -519,6 +516,7 @@ export default function App() {
       showToast('当前筛选仅有这一本')
       return
     }
+    const isAlreadyOpen = activeModal !== null
     if (currentTid && soundOn) playPageTurn()
     if (activeModal?.mode === 'random') {
       setRandomHistory((prev) => {
@@ -532,16 +530,14 @@ export default function App() {
     modalNonceRef.current += 1
     setActiveModal({
       story: picked,
+      previousStory: isAlreadyOpen ? activeModal.story : undefined,
+      previousDisplayRank:
+        isAlreadyOpen && activeModalIndex >= 0 ? activeModalIndex + 1 : undefined,
       mode: 'random',
-      transition: 'random',
+      transition: isAlreadyOpen ? 'next' : 'random',
       nonce: modalNonceRef.current,
     })
-  }, [randomPool, readSet, activeModal, soundOn, showToast])
-
-  const activeModalIndex = useMemo(() => {
-    if (!activeModal) return -1
-    return filteredStories.findIndex((s) => s.tid === activeModal.story.tid)
-  }, [activeModal, filteredStories])
+  }, [randomPool, readSet, activeModal, activeModalIndex, soundOn, showToast])
 
   const canRandomPrev =
     activeModal?.mode === 'random' && randomHistory.index > 0 && randomHistory.items.length > 0
@@ -564,35 +560,71 @@ export default function App() {
     })
   }, [activeModal, activeModalIndex, randomHistory, soundOn])
 
+  const handleSelectStory = useCallback(
+    (story: StoryItem, origin?: BookOpenOrigin) => {
+      const idx = filteredStories.findIndex((s) => s.tid === story.tid)
+      modalNonceRef.current += 1
+      setActiveModal({
+        story,
+        browseIndex: idx >= 0 ? idx : undefined,
+        mode: 'browse',
+        origin,
+        transition: 'open',
+        nonce: modalNonceRef.current,
+      })
+    },
+    [filteredStories],
+  )
+
+  const browsePrevIndex = useMemo(() => {
+    if (!activeModal || activeModal.mode !== 'browse' || filteredStories.length === 0) return -1
+    if (activeModalIndex >= 0) return activeModalIndex > 0 ? activeModalIndex - 1 : -1
+    const anchor = activeModal.browseIndex
+    if (anchor === undefined || anchor <= 0) return -1
+    return Math.min(anchor - 1, filteredStories.length - 1)
+  }, [activeModal, activeModalIndex, filteredStories])
+
+  const browseNextIndex = useMemo(() => {
+    if (!activeModal || activeModal.mode !== 'browse' || filteredStories.length === 0) return -1
+    if (activeModalIndex >= 0) {
+      return activeModalIndex < filteredStories.length - 1 ? activeModalIndex + 1 : -1
+    }
+    const anchor = activeModal.browseIndex
+    if (anchor === undefined || anchor < 0 || anchor >= filteredStories.length) return -1
+    return anchor
+  }, [activeModal, activeModalIndex, filteredStories])
+
   const handleModalPrev = useCallback(() => {
-    if (activeModalIndex > 0) {
+    if (browsePrevIndex >= 0 && activeModal) {
       if (soundOn) playPageTurn()
       modalNonceRef.current += 1
       setActiveModal({
-        story: filteredStories[activeModalIndex - 1],
-        previousStory: filteredStories[activeModalIndex],
-        previousDisplayRank: activeModalIndex + 1,
+        story: filteredStories[browsePrevIndex],
+        previousStory: activeModal.story,
+        previousDisplayRank: activeModalIndex >= 0 ? activeModalIndex + 1 : undefined,
+        browseIndex: browsePrevIndex,
         mode: 'browse',
         transition: 'prev',
         nonce: modalNonceRef.current,
       })
     }
-  }, [activeModalIndex, filteredStories, soundOn])
+  }, [activeModal, activeModalIndex, browsePrevIndex, filteredStories, soundOn])
 
   const handleModalNext = useCallback(() => {
-    if (activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1) {
+    if (browseNextIndex >= 0 && activeModal) {
       if (soundOn) playPageTurn()
       modalNonceRef.current += 1
       setActiveModal({
-        story: filteredStories[activeModalIndex + 1],
-        previousStory: filteredStories[activeModalIndex],
-        previousDisplayRank: activeModalIndex + 1,
+        story: filteredStories[browseNextIndex],
+        previousStory: activeModal.story,
+        previousDisplayRank: activeModalIndex >= 0 ? activeModalIndex + 1 : undefined,
+        browseIndex: browseNextIndex,
         mode: 'browse',
         transition: 'next',
         nonce: modalNonceRef.current,
       })
     }
-  }, [activeModalIndex, filteredStories, soundOn])
+  }, [activeModal, activeModalIndex, browseNextIndex, filteredStories, soundOn])
 
   const resetFilters = () => {
     setForumFilter('all')
@@ -708,8 +740,13 @@ export default function App() {
             <button
               type="button"
               onClick={pickRandomStory}
-              className="inline-flex h-8 sm:h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 sm:px-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
-              title="不知道看哪篇？随机从书架抽一本"
+              disabled={randomPool.length === 0}
+              className="inline-flex h-8 sm:h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 sm:px-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:border-[var(--border-subtle)] disabled:hover:text-[var(--text-primary)]"
+              title={
+                randomPool.length === 0
+                  ? '当前筛选没有可选故事'
+                  : '不知道看哪篇？随机从书架抽一本'
+              }
             >
               <Dices className="h-3.5 w-3.5 shrink-0" />
               <span>随机抽一本</span>
@@ -739,14 +776,31 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {/* Sticky Anti-Necroposting Banner */}
+        <aside
+          aria-label="安静看帖提醒"
+          className="border-t border-[var(--accent-primary)]/20 bg-[var(--accent-primary-soft)]/70 dark:bg-amber-500/12"
+        >
+          <div className="mx-auto flex max-w-7xl items-center justify-center gap-x-2 px-3 py-1.5 sm:px-5 text-[11px] sm:text-xs leading-snug text-[var(--text-primary)]">
+            <strong className="shrink-0 font-bold text-[var(--accent-primary)]">
+              安静看帖，请勿挖坟
+            </strong>
+            <span aria-hidden="true" className="shrink-0 text-[var(--accent-primary)]/50">
+              ·
+            </span>
+            <span className="sm:hidden truncate text-[var(--text-secondary)]">
+              早年名帖请勿回复顶帖，喜欢可收藏
+            </span>
+            <span className="hidden sm:inline text-[var(--text-secondary)]">
+              书架收录了不少早年的名帖，请别回复顶帖，以免打乱吧内讨论；喜欢的故事可以收藏，想聊往事可以另开新帖。
+            </span>
+          </div>
+        </aside>
       </header>
 
       <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-5 py-3.5 sm:py-5 space-y-4">
         <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          <aside className="mb-2 rounded-lg border-l-4 border-[var(--accent-primary)] bg-[var(--bg-quote)] px-3 py-2 text-[var(--text-primary)]">
-            <strong className="mr-2 text-[var(--accent-primary)]">安静看帖，请勿挖坟</strong>
-            书架收录了不少早年的名帖，请别回复顶帖，以免打乱吧内讨论。喜欢的故事可以收藏，想聊往事可以另开新帖。
-          </aside>
           <p>站长精选百度贴吧公开故事并撰写梗概。本站不提供发帖、评论或私信功能，阅读原文请前往百度贴吧。</p>
           <p>回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算。「我的收藏」仅保存在本机。</p>
         </div>
@@ -1132,11 +1186,10 @@ export default function App() {
         origin={activeModal?.origin}
         transition={activeModal?.transition ?? 'open'}
         transitionNonce={activeModal?.nonce ?? 0}
-        hasPrev={activeModal?.mode === 'random' ? canRandomPrev : activeModalIndex > 0}
-        hasNext={
-          activeModal?.mode === 'random'
-            ? canRandomNext
-            : activeModalIndex >= 0 && activeModalIndex < filteredStories.length - 1
+        hasPrev={activeModal?.mode === 'random' ? canRandomPrev : browsePrevIndex >= 0}
+        hasNext={activeModal?.mode === 'random' ? canRandomNext : browseNextIndex >= 0}
+        randomNoNextLabel={
+          randomPool.length === 0 ? '当前筛选没有可选故事' : '当前筛选仅有这一本'
         }
         deviceEnv={deviceEnv}
         openMode={openMode}

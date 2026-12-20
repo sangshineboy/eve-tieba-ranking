@@ -74,6 +74,7 @@ interface BookDetailModalProps {
   transitionNonce?: number
   hasPrev?: boolean
   hasNext?: boolean
+  randomNoNextLabel?: string
   deviceEnv: DeviceEnv
   openMode: LinkOpenMode
   onClose: () => void
@@ -301,6 +302,7 @@ export function BookDetailModal({
   transitionNonce = 0,
   hasPrev = false,
   hasNext = false,
+  randomNoNextLabel = '当前筛选仅有这一本',
   deviceEnv,
   openMode,
   onClose,
@@ -325,6 +327,7 @@ export function BookDetailModal({
   }>({ nonce: -1, effect: null })
 
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
   const contentScrollRef = useRef<HTMLDivElement | null>(null)
   const closeTimerRef = useRef<number | null>(null)
@@ -443,11 +446,35 @@ export function BookDetailModal({
 
   useEffect(() => {
     if (!story) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const prevOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         requestClose()
+      } else if (e.key === 'Tab') {
+        const dialog = dialogRef.current
+        if (!dialog) return
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.getClientRects().length > 0)
+        if (focusables.length === 0) {
+          e.preventDefault()
+          return
+        }
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        const active = document.activeElement as HTMLElement | null
+        if (e.shiftKey) {
+          if (!active || !dialog.contains(active) || active === first) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else if (!active || !dialog.contains(active) || active === last) {
+          e.preventDefault()
+          first.focus()
+        }
       } else if (e.key === 'ArrowLeft' && hasPrev && !isClosing) {
         onPrev?.()
       } else if (e.key === 'ArrowRight' && hasNext && !isClosing) {
@@ -460,7 +487,7 @@ export function BookDetailModal({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = prevOverflow
+      document.documentElement.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [story, mode, hasPrev, hasNext, isClosing, requestClose, onPrev, onNext, onRandomNext])
@@ -481,6 +508,7 @@ export function BookDetailModal({
 
   const showCoverLeaf = activeEffect === 'cover-open' || isClosing
   const showPaperLeaf = !isClosing && (activeEffect === 'paper-next' || activeEffect === 'paper-prev')
+  const is3DStageActive = showCoverLeaf || showPaperLeaf || isClosing
   const canSwipePrev = hasPrev
   const canSwipeNext = hasNext && (mode === 'random' ? Boolean(onRandomNext) : Boolean(onNext))
   const canSwipeAny = canSwipePrev || canSwipeNext
@@ -561,18 +589,10 @@ export function BookDetailModal({
     ? undefined
     : swipeDrag
       ? {
-          transformOrigin: 'left center',
-          transform:
-            swipeDrag.direction === 'next' && swipeDrag.available
-              ? `translate3d(${(swipeDrag.offsetX * 0.28).toFixed(1)}px, 0, 0) rotateY(${Math.max(
-                  -7,
-                  swipeDrag.offsetX * 0.11,
-                ).toFixed(2)}deg)`
-              : `translate3d(${(swipeDrag.offsetX * 0.55).toFixed(1)}px, 0, 0)`,
+          transform: `translate3d(${Math.round(swipeDrag.offsetX * 0.5)}px, 0, 0)`,
           transition: 'none',
         }
       : {
-          transformOrigin: 'left center',
           transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
         }
 
@@ -581,10 +601,15 @@ export function BookDetailModal({
     '--book-origin-y': `${origin?.y ?? 18}px`,
   } as CSSProperties
 
+  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return
+    requestClose()
+  }
+
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-3 sm:p-4"
-      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-label={`故事详情：${story.displayTitle}`}
@@ -592,16 +617,17 @@ export function BookDetailModal({
       {/* Isolated Backdrop Layer (keeps 3D stage free from ancestor opacity/backdrop-filter flattening) */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-black/55 backdrop-blur-xs ${
+        onClick={handleBackdropClick}
+        className={`absolute inset-0 bg-black/50 sm:backdrop-blur-[2px] ${
           isClosing ? 'book-modal-backdrop-close' : 'book-modal-backdrop-open'
         }`}
       />
 
-      {/* 3D Book Perspective Stage (fixed consistent page height across all books) */}
+      {/* 3D Book Perspective Stage (fixed consistent page height across all books; 3D layer only while animating/dragging to keep text crisp on mobile) */}
       <div
         className={`book-modal-stage relative h-[min(620px,84dvh)] sm:h-[min(640px,86dvh)] w-full max-w-2xl ${
-          isClosing ? 'book-modal-stage-close' : 'book-modal-stage-open'
-        }`}
+          is3DStageActive ? 'book-modal-stage-3d' : ''
+        } ${isClosing ? 'book-modal-stage-close' : 'book-modal-stage-open'}`}
         style={stageStyle}
       >
         {/* Opened Book Page Shell */}
@@ -643,7 +669,7 @@ export function BookDetailModal({
                         ? '再换一本'
                         : '下一本'
                     : mode === 'random'
-                      ? '当前筛选仅有这一本'
+                      ? randomNoNextLabel
                       : '已是最后一本'}
               </span>
               {swipeDrag.direction === 'next' && <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
@@ -988,7 +1014,7 @@ export function BookDetailModal({
                       type="button"
                       onClick={onRandomNext}
                       disabled={!hasNext || isClosing}
-                      title={hasNext ? '再换一本（→）' : '当前筛选仅有这一本'}
+                      title={hasNext ? '再换一本（→）' : randomNoNextLabel}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Dices className="h-3.5 w-3.5 shrink-0" />
@@ -996,7 +1022,7 @@ export function BookDetailModal({
                     </button>
                     {!hasNext && (
                       <span className="text-[11px] text-[var(--text-muted)] whitespace-nowrap">
-                        当前筛选仅有这一本
+                        {randomNoNextLabel}
                       </span>
                     )}
                   </div>
