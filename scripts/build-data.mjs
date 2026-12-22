@@ -191,6 +191,8 @@ export function sanitizePublicText(text) {
   return text
     .replace(/开发商\s*ccp(?![A-Za-z0-9])/gi, 'EVE开发商')
     .replace(/(?<![A-Za-z0-9])ccp(?![A-Za-z0-9])/gi, 'EVE开发商')
+    .replace(/(?<![A-Za-z0-9])pla\s*军团/gi, '蜜蜂中文军团')
+    .replace(/(?<![A-Za-z0-9])pla(?![A-Za-z0-9])/gi, '蜜蜂中文团')
 }
 
 export function sanitizePublicThread(raw) {

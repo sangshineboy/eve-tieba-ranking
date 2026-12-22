@@ -2,13 +2,13 @@
   "schemaVersion": "eve-tieba-ranking-v1",
   "formulaId": "tieba-heat-v1",
   "formulaText": "原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08",
-  "generatedAt": "2026-12-22T00:38:00.351Z",
+  "generatedAt": "2026-12-22T23:00:36.296Z",
   "snapshotDate": "2026-12-13",
   "site": {
-    "name": "星海漫游笔记 · 故事集",
-    "siteEn": "Xinghai Notes · Story List",
-    "subtitle": "星海漫游笔记 · 故事集",
-    "description": "星海漫游笔记 · 故事集，整理个人喜爱的太空科幻经典故事与公开帖子目录，先看原创梗概再前往原平台阅读。",
+    "name": "星海漫游笔记 · 贴吧故事集",
+    "siteEn": "Xinghai Notes · Tieba Stories",
+    "subtitle": "EVE 吧 · EVE 欧服吧经典名帖精选",
+    "description": "星海漫游笔记 · 贴吧故事集，收录 EVE 吧与 EVE 欧服吧百余篇高赞经典长帖，先看 AI 撰写的剧情梗概，再直达百度贴吧阅读原文。",
     "footerIntro": "本站为个人日常学习与阅读随笔记录网站，仅作个人记录与非商业性交流使用。",
     "githubUrl": "https://github.com/sangshineboy/eve-tieba-ranking",
     "friendLinks": [
@@ -4154,10 +4154,10 @@
     },
     {
       "rank": 76,
-      "id": "avoid-pla-corp-2025",
+      "id": "avoid-bee-cn-corp-2025",
       "tid": 9392167312,
-      "title": "强烈建议避坑pla军团！附解决办法",
-      "displayTitle": "PLA 军团 ESI 审查与踢团风波避坑实录",
+      "title": "强烈建议避坑蜜蜂中文军团！附解决办法",
+      "displayTitle": "蜜蜂中文军团 ESI 审查与踢团风波避坑实录",
       "forum": "eve欧服",
       "forumLabel": "EVE 欧服吧",
       "serverScope": "欧服 / 宁静",
@@ -4170,7 +4170,7 @@
       "lastDate": "2025-01-06",
       "year": 2025,
       "isGood": false,
-      "summary": "结合亲身经历吐槽 PLA 军团要求隐秘诱导白名小号、同时高频审查 Goons 角色 ESI 引发的信任危机与拉黑风波，吸引 1.29 万浏览与 204 赞围观讨论。",
+      "summary": "结合亲身经历吐槽蜜蜂中文军团要求隐秘诱导白名小号、同时高频审查 Goons 角色 ESI 引发的信任危机与拉黑风波，吸引 1.29 万浏览与 204 赞围观讨论。",
       "quote": "一边要求成员起隐秘诱导白名小号，一边按月高频查 ESI，引发团内矛盾。",
       "highlights": [
         "1.29 万浏览、204 赞热门避坑帖",
@@ -4178,7 +4178,7 @@
         "欧服选团吃瓜参考样本"
       ],
       "tags": [
-        "PLA",
+        "蜜蜂中文团",
         "ESI审查",
         "军团管理",
         "避坑"
@@ -4683,10 +4683,10 @@
     },
     {
       "rank": 86,
-      "id": "kzu-pla-voice-record-2026",
+      "id": "kzu-bee-cn-voice-record-2026",
       "tid": 11007608979,
-      "title": "开个帖子，记录一下KZU和PLA的那些事",
-      "displayTitle": "KZU 与 PLA 十年恩怨语音复盘记录",
+      "title": "开个帖子，记录一下KZU和蜜蜂中文团的那些事",
+      "displayTitle": "KZU 与蜜蜂中文团十年恩怨语音复盘记录",
       "forum": "eve欧服",
       "forumLabel": "EVE 欧服吧",
       "serverScope": "欧服 / 宁静",
@@ -4699,7 +4699,7 @@
       "lastDate": "2026-12-03",
       "year": 2026,
       "isGood": false,
-      "summary": "整理当事人“荣耀”向“台风”等人讲述的一段长篇语音，把时间线拉回 2013 年盘古时期，顺着十年恩怨脉络解释 PLA 与 KZU（流水）之间新仇旧恨的来龙去脉。",
+      "summary": "整理当事人“荣耀”向“台风”等人讲述的一段长篇语音，把时间线拉回 2013 年盘古时期，顺着十年恩怨脉络解释蜜蜂中文团与 KZU（流水）之间新仇旧恨的来龙去脉。",
       "quote": "从 2013 年最早在盘古入坑讲起，一步步梳理与 KZU 矛盾的由来。",
       "highlights": [
         "161 高赞深度恩怨时间线",
@@ -4708,7 +4708,7 @@
       ],
       "tags": [
         "KZU",
-        "PLA",
+        "蜜蜂中文团",
         "恩怨史",
         "语音整理"
       ],

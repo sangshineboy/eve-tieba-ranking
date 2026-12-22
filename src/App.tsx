@@ -417,6 +417,7 @@ export default function App() {
   const filteredStories = useMemo(() => {
     if (!payload) return []
     const q = query.trim().toLowerCase()
+    const aliasQuery = q.replace(/\bpla\s*军团/g, '蜜蜂中文军团').replace(/\bpla\b/g, '蜜蜂中文团')
 
     const list = payload.stories.filter((s) => {
       if (forumFilter !== 'all' && s.forum !== forumFilter) return false
@@ -437,7 +438,7 @@ export default function App() {
         ]
           .join(' ')
           .toLowerCase()
-        if (!haystack.includes(q)) return false
+        if (!haystack.includes(q) && !haystack.includes(aliasQuery)) return false
       }
       return true
     })
@@ -710,7 +711,7 @@ export default function App() {
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-xs">
               <span aria-hidden="true" className="text-base sm:text-lg font-black leading-none">
-                书
+                贴
               </span>
             </div>
             <div className="min-w-0">
@@ -722,14 +723,14 @@ export default function App() {
                   <span>{BRAND_NAME}</span>
                   <span className="text-[11px] font-semibold text-[var(--text-muted)] sm:text-sm">
                     {' '}
-                    · 故事集
+                    · 贴吧故事集
                   </span>
                 </h1>
               </div>
               <p className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
-                EVE 吧 · EVE 欧服吧
+                EVE 吧 · EVE 欧服吧经典名帖精选
                 {payload && (
-                  <span className="hidden sm:inline"> · {payload.stats.totalStories} 篇精选</span>
+                  <span className="hidden sm:inline"> · {payload.stats.totalStories} 篇</span>
                 )}
               </p>
             </div>
@@ -801,8 +802,12 @@ export default function App() {
 
       <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-5 py-3.5 sm:py-5 space-y-4">
         <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          <p>站长精选百度贴吧公开故事并撰写梗概。本站不提供发帖、评论或私信功能，阅读原文请前往百度贴吧。</p>
-          <p>回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算。「我的收藏」仅保存在本机。</p>
+          <p>
+            收录 EVE 吧与 EVE 欧服吧百余篇经典长帖，<strong>故事梗概由 AI 撰写并经人工校对整理</strong>，方便先挑书再前往百度贴吧阅读原文。
+          </p>
+          <p>
+            回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算，「我的收藏」与已读记录仅保存在本机。
+          </p>
         </div>
         <section
           ref={filterRef}
@@ -937,66 +942,87 @@ export default function App() {
                 )}
               </label>
 
+              {/* Standalone Link-Jump Setting */}
+              {deviceEnv.isMobile && !deviceEnv.isInAppBrowser ? (
+                <div className="inline-flex items-center gap-1.5 text-xs">
+                  <span className="inline-flex items-center gap-1 text-[var(--text-secondary)] whitespace-nowrap">
+                    <Smartphone className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                    <span>原文打开：</span>
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="贴吧原帖跳转方式"
+                    className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-0.5 text-[11px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenMode('app')}
+                      aria-pressed={openMode === 'app'}
+                      className={`rounded-md px-2 py-0.5 font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        openMode === 'app'
+                          ? 'bg-[var(--accent-primary)] text-white shadow-2xs'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      贴吧 App
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMode('web')}
+                      aria-pressed={openMode === 'web'}
+                      className={`rounded-md px-2 py-0.5 font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        openMode === 'web'
+                          ? 'bg-[var(--accent-primary)] text-white shadow-2xs'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      网页
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] whitespace-nowrap"
+                  title={
+                    deviceEnv.isInAppBrowser
+                      ? '当前处于应用内浏览器，原帖将直接以网页方式打开'
+                      : '桌面端将直接在新标签页打开百度贴吧网页版'
+                  }
+                >
+                  {deviceEnv.isMobile ? (
+                    <Smartphone className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <Monitor className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span>原文打开：网页版</span>
+                </span>
+              )}
+
               <button
                 type="button"
                 onClick={() => setShowGuide((v) => !v)}
                 className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Info className="h-3.5 w-3.5 shrink-0" />
-                <span>{showGuide ? '收起说明' : '规则与跳转'}</span>
+                <span>{showGuide ? '收起规则' : '热度规则'}</span>
               </button>
             </div>
           </div>
 
-          {/* Collapsible Formula & Smart-Jump Drawer */}
+          {/* Collapsible Formula Drawer */}
           {showGuide && (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-quote)] p-3 text-xs leading-relaxed text-[var(--text-secondary)] space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-secondary-soft)] px-2 py-0.5 font-medium text-[var(--accent-secondary)]">
-                    {deviceEnv.isMobile ? (
-                      <Smartphone className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <Monitor className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                    <span>{openMode === 'web' ? '在新标签页阅读百度贴吧原文' : deviceEnv.label}</span>
-                  </span>
-                  {deviceEnv.isMobile && !deviceEnv.isInAppBrowser && (<div className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setOpenMode('app')}
-                      className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        openMode === 'app'
-                          ? 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)]'
-                      }`}
-                    >
-                      优先使用贴吧 App
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOpenMode('web')}
-                      className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        openMode === 'web'
-                          ? 'bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)]'
-                      }`}
-                    >
-                      始终网页
-                    </button>
-                  </div>)}
+                <div className="font-semibold text-[var(--text-primary)]">
+                  {payload?.formulaText ??
+                    '原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08'}
                 </div>
                 <span className="tabular-nums text-[var(--text-muted)]">
                   原帖数据快照：{payload?.snapshotDate ?? '加载中'}
                 </span>
               </div>
-
-              <div className="font-semibold text-[var(--text-primary)]">
-                {payload?.formulaText ??
-                  '原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08'}
-              </div>
               <p>
-                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看完整剧情梗概、时间线与四项热度构成，或直接点书架搁板「原文」跳往百度贴吧。
+                针对纯文字贴吧故事提高<strong>收藏（×18）</strong>与<strong>回复（×12）</strong>权重，多帖合辑合并去重后计算；点击任意书封可翻看 AI 撰写的完整剧情梗概、时间线与四项热度构成，或直接点书架搁板「原文」跳往百度贴吧。
               </p>
             </div>
           )}

@@ -202,6 +202,12 @@ export function WelcomeNoticeModal({ mode, onAccept, onClose }: WelcomeNoticeMod
                             </strong>
                           )}
                           {body}
+                          {item.startsWith('2. EVE Online 知识产权声明：') && (
+                            <>
+                              <br /><span lang="en">EVE Online and all related marks are the property of Fenris Creations. This is an independent fan project and is neither affiliated with nor endorsed by Fenris Creations.</span>
+                              <br /><a className="underline" href="https://support.eveonline.com/hc/en-us/articles/8563917741084-EVE-Online-Content-Creation-Terms-of-Use" target="_blank" rel="noopener noreferrer">EVE Online 内容创作条款 ↗</a>
+                            </>
+                          )}
                         </p>
                       )
                     })}

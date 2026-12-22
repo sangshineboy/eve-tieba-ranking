@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from 'react'
 import { Check, Flame, Layers, Star } from 'lucide-react'
 import { CATEGORY_META, formatCompactNumber, splitBookTitle } from '../constants'
 import type { StoryCategory, StoryItem } from '../types'
@@ -123,6 +123,55 @@ export function BookCard({
     ? `总榜第 ${story.rank} 名`
     : `总榜第 ${story.rank} 名（当前列表第 ${displayRank} 位）`
 
+  const [isLongPressed, setIsLongPressed] = useState(false)
+  const longPressTimerRef = useRef<number | null>(null)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+  const longPressTriggeredRef = useRef(false)
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
+    }
+  }
+
+  useEffect(() => clearLongPressTimer, [])
+
+  const cancelLongPress = () => {
+    clearLongPressTimer()
+    touchStartRef.current = null
+    longPressTriggeredRef.current = false
+    setIsLongPressed(false)
+  }
+
+  const handleTouchStart = (event: TouchEvent<HTMLButtonElement>) => {
+    cancelLongPress()
+    if (event.touches.length !== 1) return
+    const touch = event.touches[0]
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null
+      longPressTriggeredRef.current = true
+      setIsLongPressed(true)
+    }, 400)
+  }
+
+  const handleTouchMove = (event: TouchEvent<HTMLButtonElement>) => {
+    const start = touchStartRef.current
+    if (!start) return
+    if (event.touches.length !== 1) return cancelLongPress()
+    const touch = event.touches[0]
+    if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) {
+      cancelLongPress()
+    }
+  }
+
+  const handleTouchEnd = (event: TouchEvent<HTMLButtonElement>) => {
+    // Only suppress the synthetic click belonging to this long press.
+    if (longPressTriggeredRef.current && event.cancelable) event.preventDefault()
+    cancelLongPress()
+  }
+
   const handleOpenBook = (event: MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const rawX = rect.left + rect.width / 2 - window.innerWidth / 2
@@ -143,11 +192,22 @@ export function BookCard({
         : 'pr-3 sm:pr-4'
 
   return (
-    <article className="book-slot group relative flex min-w-0 flex-col">
+    <article
+      className={`book-slot group relative flex min-w-0 flex-col ${
+        isLongPressed ? 'book-slot-pressed' : ''
+      }`}
+    >
       <button
         type="button"
         onClick={handleOpenBook}
-        className={`book-volume ${
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={cancelLongPress}
+        onContextMenu={(event) => {
+          if (longPressTriggeredRef.current) event.preventDefault()
+        }}
+        className={`book-volume select-none [-webkit-touch-callout:none] ${
           story.format === 'series' ? 'book-volume-series' : ''
         } relative aspect-[2/3] w-full rounded-l-[2px] rounded-r-[4px] border text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] cursor-pointer ${catMeta.coverClass}`}
         aria-label={`翻看《${story.displayTitle}》详情${statusNote ? `（${statusNote}）` : ''}`}

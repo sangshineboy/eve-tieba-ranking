@@ -725,21 +725,6 @@ export function BookDetailModal({
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                {canSwipeAny && (
-                  <span className="sm:hidden text-[10.5px] text-[var(--text-muted)] opacity-75 whitespace-nowrap">
-                    左右滑动切书
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={onToggleSound}
-                  aria-label="翻页音效"
-                  aria-pressed={soundOn}
-                  title={soundOn ? '关闭翻页音效' : '开启翻页音效'}
-                  className="cursor-pointer rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
-                >
-                  {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
                 <button
                   ref={closeButtonRef}
                   type="button"
@@ -805,9 +790,14 @@ export function BookDetailModal({
               </div>
 
               {/* Full Summary */}
-              <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] break-words">
-                {story.summary}
-              </p>
+              <div className="space-y-1.5">
+                <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] break-words">
+                  {story.summary}
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)] opacity-80">
+                  * 本页剧情梗概由 AI 撰写整理，完整细节与楼层讨论请前往原帖阅读。
+                </p>
+              </div>
 
               {/* Original Quote */}
               {story.quote && (
@@ -1087,9 +1077,34 @@ export function BookDetailModal({
                   <Copy className="h-3.5 w-3.5 shrink-0" />
                   <span>复制</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={onToggleSound}
+                  aria-label="翻页音效"
+                  aria-pressed={soundOn}
+                  title={soundOn ? '关闭切书音效' : '开启切书音效'}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    soundOn
+                      ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {soundOn ? (
+                    <Volume2 className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span className="hidden sm:inline">{soundOn ? '音效' : '静音'}</span>
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                {canSwipeAny && (
+                  <span className="sm:hidden text-[11px] text-[var(--text-muted)] opacity-80 whitespace-nowrap mr-0.5">
+                    左右滑动切书
+                  </span>
+                )}
                 {useAppLabel && (
                   <a
                     href={getTiebaWebUrl(story.tid)}

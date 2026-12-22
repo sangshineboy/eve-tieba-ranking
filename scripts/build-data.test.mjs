@@ -142,15 +142,33 @@ test('sanitizePublicThread normalizes missing or inverted last_date to create_da
   assert.equal(normalized.collect_num, 0)
 })
 
-test('sanitizePublicThread replaces CCP acronym in public titles with EVE开发商', () => {
-  const sanitized = sanitizePublicThread({
+test('sanitizePublicThread replaces CCP and PLA acronyms in public titles', () => {
+  const sanitizedCcp = sanitizePublicThread({
     tid: 3004,
     fname: 'eve',
     title: '【2018】CCP之行的总结',
     create_date: '2018-08-01',
     last_date: '2018-08-02',
   })
-  assert.equal(sanitized.title, '【2018】EVE开发商之行的总结')
+  assert.equal(sanitizedCcp.title, '【2018】EVE开发商之行的总结')
+
+  const sanitizedPlaCorp = sanitizePublicThread({
+    tid: 3005,
+    fname: 'eve欧服',
+    title: '强烈建议避坑pla军团！附解决办法',
+    create_date: '2025-01-01',
+    last_date: '2025-01-02',
+  })
+  assert.equal(sanitizedPlaCorp.title, '强烈建议避坑蜜蜂中文军团！附解决办法')
+
+  const sanitizedPla = sanitizePublicThread({
+    tid: 3006,
+    fname: 'eve欧服',
+    title: '开个帖子，记录一下KZU和PLA的那些事',
+    create_date: '2026-01-01',
+    last_date: '2026-01-02',
+  })
+  assert.equal(sanitizedPla.title, '开个帖子，记录一下KZU和蜜蜂中文团的那些事')
 })
 
 test('sortSnapshotEntries orders snapshots by fetched_at timestamp before filename', () => {
