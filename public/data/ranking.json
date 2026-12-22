@@ -2,7 +2,7 @@
   "schemaVersion": "eve-tieba-ranking-v1",
   "formulaId": "tieba-heat-v1",
   "formulaText": "原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08",
-  "generatedAt": "2026-12-20T13:45:07.980Z",
+  "generatedAt": "2026-12-22T00:38:00.351Z",
   "snapshotDate": "2026-12-13",
   "site": {
     "name": "星海漫游笔记 · 故事集",
@@ -39,12 +39,12 @@
     ]
   },
   "stats": {
-    "totalStories": 100,
-    "eveCount": 54,
+    "totalStories": 103,
+    "eveCount": 57,
     "serenityCount": 46,
     "seriesCount": 5,
-    "totalReplies": 49449,
-    "totalViews": 2122783
+    "totalReplies": 49869,
+    "totalViews": 2159062
   },
   "forums": [
     {
@@ -52,7 +52,7 @@
       "label": "EVE 吧",
       "member_num": 578063,
       "post_num": 27807979,
-      "story_count": 54
+      "story_count": 57
     },
     {
       "fname": "eve欧服",
@@ -2513,6 +2513,58 @@
     },
     {
       "rank": 45,
+      "id": "dawn-server-day-one-review-2022",
+      "tid": 7988472093,
+      "title": "【负责任，认真水】曙光服开服一天测试初体验",
+      "displayTitle": "曙光服开服首日实测：老教官的“敢死队”初体验",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "雾雨魔理沙⭐",
+      "authorLevel": 14,
+      "category": "culture",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2022-08-24",
+      "lastDate": "2026-09-27",
+      "year": 2022,
+      "isGood": true,
+      "summary": "2022 年国服新服「曙光服」上线首日，一位晨曦老教官自告奋勇进服当“开路先锋”，逐条记录新手流程、技能书资金缺口，并梳理不同充值档位的舰船配置与部分实测体验。哪怕没玩过 EVE，也能借这篇一线实测看懂曙光服与传统硬核服在成长节奏上的争议焦点。",
+      "highlights": [
+        "274 回复、239 点赞的曙光服开服切片",
+        "老教官视角对比传统服与新服前期体验"
+      ],
+      "tags": [
+        "曙光服",
+        "开服评测",
+        "国服",
+        "2022"
+      ],
+      "readHint": "开服实测 · 274 回复热议",
+      "webUrl": "https://tieba.baidu.com/p/7988472093",
+      "metrics": {
+        "reply_num": 274,
+        "agree": 239,
+        "collect_num": 37,
+        "view_num": 18239,
+        "share_num": 14
+      },
+      "heatScore": 6608,
+      "scoreBreakdown": {
+        "reply": 3288,
+        "agree": 1195,
+        "collect": 666,
+        "view": 1459
+      },
+      "scoreShares": {
+        "reply": 49.8,
+        "agree": 18.1,
+        "collect": 10.1,
+        "view": 22.1
+      }
+    },
+    {
+      "rank": 46,
       "id": "fdk-before-collapse-23-things",
       "tid": 4311696748,
       "title": "ＦＤＫ灭亡前的２３事，上次说好的后续",
@@ -2564,7 +2616,7 @@
       }
     },
     {
-      "rank": 46,
+      "rank": 47,
       "id": "goodbye-eve-11-years-veteran",
       "tid": 5568613780,
       "title": "再见EVE,再见EVER.",
@@ -2616,7 +2668,7 @@
       }
     },
     {
-      "rank": 47,
+      "rank": 48,
       "id": "diy-supercap-diary",
       "tid": 7870346875,
       "title": "咸鱼玩家，自搓超旗记录",
@@ -2670,7 +2722,7 @@
       }
     },
     {
-      "rank": 48,
+      "rank": 49,
       "id": "highsec-veteran-cn-factions-2019",
       "tid": 6322745032,
       "title": "论联盟规定与欧服华人势力点评及展望",
@@ -2722,7 +2774,7 @@
       }
     },
     {
-      "rank": 49,
+      "rank": 50,
       "id": "frt-entry-fee-drama-2026",
       "tid": 11241467412,
       "title": "Frt要求缴纳入团费，随后找理由把我提出，但入团费却不返",
@@ -2776,7 +2828,7 @@
       }
     },
     {
-      "rank": 50,
+      "rank": 51,
       "id": "cannot-talk-normally-frt",
       "tid": 10635420254,
       "title": "在frt死之前，这游戏永远无法正常交流了",
@@ -2831,7 +2883,7 @@
       }
     },
     {
-      "rank": 51,
+      "rank": 52,
       "id": "pirate-special-weapons-memoir",
       "tid": 6740987877,
       "title": "【长篇开坑】【全世界的二五仔联合起来】海盗联盟特武回忆录",
@@ -2885,7 +2937,7 @@
       }
     },
     {
-      "rank": 52,
+      "rank": 53,
       "id": "wwb2-war-report-2020",
       "tid": 6862023486,
       "title": "欧服世界大战目前战况。7月5日-8月5日",
@@ -2939,7 +2991,7 @@
       }
     },
     {
-      "rank": 53,
+      "rank": 54,
       "id": "bloodline-king-collapse-2026",
       "tid": 10903504830,
       "title": "（吃瓜）「血脉王」覆灭记",
@@ -2992,7 +3044,7 @@
       }
     },
     {
-      "rank": 54,
+      "rank": 55,
       "id": "3v-fc-2am-livestream-drama",
       "tid": 7985653000,
       "title": "权术、人心与阴谋——记某位3V联盟指挥凌晨2点的直播切瓜",
@@ -3046,7 +3098,7 @@
       }
     },
     {
-      "rank": 55,
+      "rank": 56,
       "id": "blue-donut-war-retrospective",
       "tid": 5556782142,
       "title": "南方战争Blue Donut War回顾（连载）",
@@ -3098,7 +3150,7 @@
       }
     },
     {
-      "rank": 56,
+      "rank": 57,
       "id": "roadhardt-pvp-diary",
       "tid": 5373755164,
       "title": "新人欧服PVP作死日记",
@@ -3150,7 +3202,7 @@
       }
     },
     {
-      "rank": 57,
+      "rank": 58,
       "id": "cacx-laolu-drama-2026",
       "tid": 10482607135,
       "title": "混沌仲裁者（CACX）最近被劝退的牢陆",
@@ -3204,7 +3256,7 @@
       }
     },
     {
-      "rank": 58,
+      "rank": 59,
       "id": "fm8052-jtpta-supercap-catch",
       "tid": 1738454998,
       "title": "直播新闻：两毒舰队在J-TPTA抓获RAC大航",
@@ -3256,7 +3308,7 @@
       }
     },
     {
-      "rank": 59,
+      "rank": 60,
       "id": "build-your-own-corp-essay",
       "tid": 2087981444,
       "title": "给所有EVE新人的建议：去创建自己的军团！",
@@ -3308,7 +3360,7 @@
       }
     },
     {
-      "rank": 60,
+      "rank": 61,
       "id": "marauder-musou-diary",
       "tid": 7113983502,
       "title": "【掠夺无双日记】",
@@ -3362,7 +3414,7 @@
       }
     },
     {
-      "rank": 61,
+      "rank": 62,
       "id": "cn-factions-in-my-eyes-2020",
       "tid": 6498680826,
       "title": "闲来无事，写在afk（？）之前《我眼中的华人势力》",
@@ -3417,7 +3469,59 @@
       }
     },
     {
-      "rank": 62,
+      "rank": 63,
+      "id": "ship-roles-guide-2025",
+      "tid": 9979895913,
+      "title": "【大篇】什么船擅长干什么",
+      "displayTitle": "什么船擅长干什么：写给新手的全舰船通俗图鉴",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "跨服通用",
+      "author": "Oemgkai",
+      "authorLevel": 12,
+      "category": "culture",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2025-08-24",
+      "lastDate": "2026-09-27",
+      "year": 2025,
+      "isGood": true,
+      "summary": "作者刻意避开枯燥的数值表格，用风趣直白的通俗笔调把 EVE 庞杂的舰船谱系串成一篇“全舰船性格图鉴”，逐一介绍不同船型擅长做什么、在玩家圈里有什么刻板印象（原帖附 DOCX / PDF 完整文档下载）。哪怕还没入坑，也能像翻图鉴一样快速领略新伊甸各式战舰的分工乐趣。",
+      "highlights": [
+        "111 点赞的 2025 新手向精品长文",
+        "少堆数值多讲定位，外行也能看懂舰船分工"
+      ],
+      "tags": [
+        "舰船科普",
+        "新手入门",
+        "图鉴",
+        "2025"
+      ],
+      "readHint": "通俗科普 · 原帖附文档下载",
+      "webUrl": "https://tieba.baidu.com/p/9979895913",
+      "metrics": {
+        "reply_num": 68,
+        "agree": 111,
+        "collect_num": 96,
+        "view_num": 9447,
+        "share_num": 10
+      },
+      "heatScore": 3855,
+      "scoreBreakdown": {
+        "reply": 816,
+        "agree": 555,
+        "collect": 1728,
+        "view": 756
+      },
+      "scoreShares": {
+        "reply": 21.2,
+        "agree": 14.4,
+        "collect": 44.8,
+        "view": 19.6
+      }
+    },
+    {
+      "rank": 64,
       "id": "fanfic-outer-lanes",
       "tid": 4838342085,
       "title": "【同人小说】界外航线",
@@ -3469,7 +3573,7 @@
       }
     },
     {
-      "rank": 63,
+      "rank": 65,
       "id": "ph-collapse-2026",
       "tid": 10476537533,
       "title": "PH 崩盘启示录【转载自HY的文章】",
@@ -3523,7 +3627,7 @@
       }
     },
     {
-      "rank": 64,
+      "rank": 66,
       "id": "top10-meat-corps-2026",
       "tid": 10947640275,
       "title": "整个帖子评点10大肉团。欢迎指正",
@@ -3577,7 +3681,7 @@
       }
     },
     {
-      "rank": 65,
+      "rank": 67,
       "id": "f1-pilot-amateur-eve-comic",
       "tid": 5901908689,
       "title": "EVE 漫画",
@@ -3629,7 +3733,7 @@
       }
     },
     {
-      "rank": 66,
+      "rank": 68,
       "id": "monument-citadel-repowered-2020",
       "tid": 6623003645,
       "title": "热烈庆祝新伊甸纪念碑建造与维护公司空堡恢复运转",
@@ -3681,7 +3785,7 @@
       }
     },
     {
-      "rank": 67,
+      "rank": 69,
       "id": "sanxin-miner-memoir",
       "tid": 5895779390,
       "title": "三心的回忆录",
@@ -3733,7 +3837,7 @@
       }
     },
     {
-      "rank": 68,
+      "rank": 70,
       "id": "genesis-vs-frt-2026",
       "tid": 10489881442,
       "title": "创世内部矛盾还有和frt的爱恨情仇",
@@ -3787,7 +3891,7 @@
       }
     },
     {
-      "rank": 69,
+      "rank": 71,
       "id": "minmatar-ships-norse-mythology",
       "tid": 1764203587,
       "title": "“在盲者的国度里，独眼即是国王”——米玛塔尔舰船名字背后的故事",
@@ -3839,7 +3943,7 @@
       }
     },
     {
-      "rank": 70,
+      "rank": 72,
       "id": "late-yy-warning-4panel-comic",
       "tid": 2650170716,
       "title": "【EVE四格漫画】迟到的YY预警！怎么想都是你们的错....",
@@ -3891,7 +3995,7 @@
       }
     },
     {
-      "rank": 71,
+      "rank": 73,
       "id": "three-box-ratting-for-avatar-2026",
       "tid": 10926336786,
       "title": "开个流水账记录 3开炸鱼买神使",
@@ -3943,7 +4047,7 @@
       }
     },
     {
-      "rank": 72,
+      "rank": 74,
       "id": "isu-void-trade-drama-2022",
       "tid": 7844352824,
       "title": "号外！号外！ISU恐内乱！",
@@ -3997,7 +4101,7 @@
       }
     },
     {
-      "rank": 73,
+      "rank": 75,
       "id": "fm8052-g5ed-4am-decisive-battle",
       "tid": 1790665165,
       "title": "FM8052：成败之战？14日凌晨4点左右，G5ED之荆棘谷大决战",
@@ -4049,7 +4153,7 @@
       }
     },
     {
-      "rank": 74,
+      "rank": 76,
       "id": "avoid-pla-corp-2025",
       "tid": 9392167312,
       "title": "强烈建议避坑pla军团！附解决办法",
@@ -4103,7 +4207,7 @@
       }
     },
     {
-      "rank": 75,
+      "rank": 77,
       "id": "chat-about-nullsec-cn-corps-2025",
       "tid": 10096178846,
       "title": "闲谈EVE内的00军团",
@@ -4156,7 +4260,7 @@
       }
     },
     {
-      "rank": 76,
+      "rank": 78,
       "id": "oube-faction-titan-bait-2026",
       "tid": 11093510329,
       "title": "欧贝超期bait，势力泰坦陨落",
@@ -4211,7 +4315,60 @@
       }
     },
     {
-      "rank": 77,
+      "rank": 79,
+      "id": "hunting-oasa-bot-stormbringer-2024",
+      "tid": 8859286444,
+      "title": "【教学贴】如何狩猎欧莎星域的脚本唤风",
+      "displayTitle": "猎杀欧莎脚本唤风指南：反制自动躲避机制的实战教学",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "贴吧用户_JQWUJeb763",
+      "authorLevel": 8,
+      "category": "warfare",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2024-01-13",
+      "lastDate": "2026-06-30",
+      "year": 2024,
+      "isGood": true,
+      "summary": "拆解如何专门伏击欧莎星域里会自动躲避的挂机刷怪船（“脚本唤风”）：这类脚本见陌生人进星系就会秒跳安全站或控制塔力场，还会规避拦截力场（俗称“泡泡”）。作者详细演示如何借友方声望小号隐蔽布泡、卡点截杀，把一场“人机斗智”写得像战术手册。",
+      "highlights": [
+        "111 点赞的硬核反脚本狩猎实操帖",
+        "完整拆解定向扫描、蓝加布泡与伏击链路"
+      ],
+      "tags": [
+        "欧莎星域",
+        "反脚本",
+        "狩猎教学",
+        "3V",
+        "2024"
+      ],
+      "readHint": "战术教学 · 反制挂机脚本实操",
+      "webUrl": "https://tieba.baidu.com/p/8859286444",
+      "metrics": {
+        "reply_num": 78,
+        "agree": 111,
+        "collect_num": 9,
+        "view_num": 8593,
+        "share_num": 4
+      },
+      "heatScore": 2340,
+      "scoreBreakdown": {
+        "reply": 936,
+        "agree": 555,
+        "collect": 162,
+        "view": 687
+      },
+      "scoreShares": {
+        "reply": 40,
+        "agree": 23.7,
+        "collect": 6.9,
+        "view": 29.4
+      }
+    },
+    {
+      "rank": 80,
       "id": "zhonglingyi-pirate-story",
       "tid": 7240217506,
       "title": "《如何从0开始学着当好一个兵》钟灵一 故事篇",
@@ -4265,7 +4422,7 @@
       }
     },
     {
-      "rank": 78,
+      "rank": 81,
       "id": "western-media-fall-of-tga",
       "tid": 2588482712,
       "title": "【翻译】【出口转内销】 英文媒体（？）报道的TGA的灭亡",
@@ -4317,7 +4474,7 @@
       }
     },
     {
-      "rank": 79,
+      "rank": 82,
       "id": "reverse-scam-extra-zero-2026",
       "tid": 10907812962,
       "title": "反向诈骗第一人",
@@ -4369,7 +4526,7 @@
       }
     },
     {
-      "rank": 80,
+      "rank": 83,
       "id": "four-ancient-civilizations-lore",
       "tid": 7608649097,
       "title": "【EVE设定】四大上古文明历史考证（转自知乎@南冥大鹏）",
@@ -4421,7 +4578,7 @@
       }
     },
     {
-      "rank": 81,
+      "rank": 84,
       "id": "fanfic-miss-airi-adventure",
       "tid": 4887424660,
       "title": "同人·爱瑞小姐的奇妙冒险",
@@ -4473,7 +4630,7 @@
       }
     },
     {
-      "rank": 82,
+      "rank": 85,
       "id": "genesis-independence-frt-discourse-2026",
       "tid": 11243995268,
       "title": "绷，创世的生态位在frt政工评价里终于和帝国系一致了",
@@ -4525,7 +4682,7 @@
       }
     },
     {
-      "rank": 83,
+      "rank": 86,
       "id": "kzu-pla-voice-record-2026",
       "tid": 11007608979,
       "title": "开个帖子，记录一下KZU和PLA的那些事",
@@ -4579,7 +4736,7 @@
       }
     },
     {
-      "rank": 84,
+      "rank": 87,
       "id": "40-meta-cap-battery-incident",
       "tid": 9487993289,
       "title": "40大电池事件记录贴。",
@@ -4667,7 +4824,7 @@
       ]
     },
     {
-      "rank": 85,
+      "rank": 88,
       "id": "heiqang-new-eden-anthology",
       "tid": 2328878418,
       "title": "【黑枪出品，品质保证】新伊甸故事集",
@@ -4719,7 +4876,7 @@
       }
     },
     {
-      "rank": 86,
+      "rank": 89,
       "id": "first-cn-fortizar-serenity-2016",
       "tid": 4541086214,
       "title": "【欧服战场快报】华人首个大型堡垒上线",
@@ -4771,7 +4928,7 @@
       }
     },
     {
-      "rank": 87,
+      "rank": 90,
       "id": "eve-ramblings-2008-to-black-rise",
       "tid": 4316504300,
       "title": "我的EVE杂谈---随手写，篇幅不一定",
@@ -4823,7 +4980,7 @@
       }
     },
     {
-      "rank": 88,
+      "rank": 91,
       "id": "four-years-eve-scifi-novel-2020",
       "tid": 7111933112,
       "title": "耗时四年，总算是完成了这部以EVE为原型的科幻小说。",
@@ -4875,7 +5032,7 @@
       }
     },
     {
-      "rank": 89,
+      "rank": 92,
       "id": "blue-donut-war-year-review-2018",
       "tid": 5721555307,
       "title": "蓝色甜甜圈战争尘埃落定，短短一年时间星图西部天翻地覆。",
@@ -4927,7 +5084,7 @@
       }
     },
     {
-      "rank": 90,
+      "rank": 93,
       "id": "eve-dev-big-chess-w477p-jove",
       "tid": 3650184525,
       "title": "EVE开发商在下很大一盘棋——近几个月来的EVE背景故事分析",
@@ -4979,7 +5136,7 @@
       }
     },
     {
-      "rank": 91,
+      "rank": 94,
       "id": "wc-ceo-cl-supercap-battle-2018",
       "tid": 5713609730,
       "title": "【来自凛冬CEO的声音】C-L超旗战始末及意义",
@@ -5031,7 +5188,7 @@
       }
     },
     {
-      "rank": 92,
+      "rank": 95,
       "id": "consumable-or-brother-2026",
       "tid": 11206587840,
       "title": "耗材还是兄弟，你得是找到对的军团",
@@ -5083,7 +5240,7 @@
       }
     },
     {
-      "rank": 93,
+      "rank": 96,
       "id": "zero-spend-corpse-collector-2025",
       "tid": 9916902647,
       "title": "说说我个人的欧服经历 以及个人澄清",
@@ -5135,7 +5292,7 @@
       }
     },
     {
-      "rank": 94,
+      "rank": 97,
       "id": "second-northern-war-2012-review",
       "tid": 1802318435,
       "title": "EVE两大阵营解说及第二次北方战役点评——骷髅有爱（转ECF）",
@@ -5187,7 +5344,7 @@
       }
     },
     {
-      "rank": 95,
+      "rank": 98,
       "id": "nova-first-wingman",
       "tid": 5133438329,
       "title": "新星回忆录：我在P团当总监的日子",
@@ -5239,7 +5396,7 @@
       }
     },
     {
-      "rank": 96,
+      "rank": 99,
       "id": "eve-scout-chance-encounter",
       "tid": 5989085245,
       "title": "一个非常棒的公益组织《EVE-Scout Enclave》",
@@ -5290,7 +5447,7 @@
       }
     },
     {
-      "rank": 97,
+      "rank": 100,
       "id": "boss-collapse-drone-region-2026",
       "tid": 11203831871,
       "title": "（纯灌水）BOSS系崩盘，无人机区大洗牌。吃鸡进入加时赛？？？",
@@ -5342,7 +5499,7 @@
       }
     },
     {
-      "rank": 98,
+      "rank": 101,
       "id": "madman-diary-2025",
       "tid": 9922056727,
       "title": "狂人日记 -- 记录下这轮回归下00的故事",
@@ -5396,7 +5553,7 @@
       }
     },
     {
-      "rank": 99,
+      "rank": 102,
       "id": "trillion-isk-ledger",
       "tid": 11154985367,
       "title": "[记录贴]我要在eve挣够10000亿ISK！！！",
@@ -5448,7 +5605,7 @@
       }
     },
     {
-      "rank": 100,
+      "rank": 103,
       "id": "tpy-laohuo-2006-history",
       "tid": 791507202,
       "title": "【蓝色太平洋】 TPY老霍的ＥＶＥ历史：有你没体验过的精彩！",
