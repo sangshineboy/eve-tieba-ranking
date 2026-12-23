@@ -414,6 +414,21 @@ export default function App() {
     }
   }, [])
 
+  const handleDockedForumChange = useCallback((nextForum: 'all' | ForumKey) => {
+    setForumFilter(nextForum)
+    const header = headerRef.current
+    const filters = filterRef.current
+    if (!header || !filters) return
+    const threshold =
+      window.scrollY +
+      filters.getBoundingClientRect().bottom -
+      (header.getBoundingClientRect().bottom + LAYOUT_DOCK_GAP)
+    const targetY = Math.max(0, Math.ceil(threshold) + 2)
+    if (window.scrollY > targetY + 40) {
+      window.scrollTo({ top: targetY, behavior: 'smooth' })
+    }
+  }, [])
+
   const filteredStories = useMemo(() => {
     if (!payload) return []
     const q = query.trim().toLowerCase()
@@ -644,14 +659,16 @@ export default function App() {
     Boolean(query)
   const isMainRanking = sortBy === 'heat' && !hasActiveFilters
 
-  const rankingControls = (
+  const renderRankingControls = (compact = false) => (
     <>
       <label className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--text-muted)]">
         <span className="hidden sm:inline">排序</span>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          className="h-[34px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 sm:px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer"
+          className={`h-[34px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 sm:px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer ${
+            compact ? 'max-w-[84px] sm:max-w-none' : ''
+          }`}
           aria-label="选择排序方式"
         >
           {SORT_OPTIONS.map((option) => (
@@ -679,7 +696,7 @@ export default function App() {
           title="精装书架视图"
         >
           <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-          <span>书架</span>
+          <span className={compact ? 'hidden sm:inline' : undefined}>书架</span>
         </button>
         <button
           type="button"
@@ -693,7 +710,7 @@ export default function App() {
           title="紧凑目录视图"
         >
           <List className="h-3.5 w-3.5 shrink-0" />
-          <span>目录</span>
+          <span className={compact ? 'hidden sm:inline' : undefined}>目录</span>
         </button>
       </div>
     </>
@@ -869,7 +886,7 @@ export default function App() {
                   dockedLayoutTop !== null ? 'invisible' : ''
                 }`}
               >
-                {rankingControls}
+                {renderRankingControls()}
               </div>
             </div>
           </div>
@@ -1032,16 +1049,42 @@ export default function App() {
         {dockedLayoutTop !== null && (
           <div
             role="group"
-            aria-label="悬浮题材筛选、排序与书架视图"
+            aria-label="悬浮贴吧、题材筛选、排序与书架视图"
             style={{ top: dockedLayoutTop }}
-            className="fixed right-2.5 sm:right-3 z-20 flex max-w-[calc(100%-1.25rem)] sm:max-w-[calc(100%-1.5rem)] items-center gap-1 sm:gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1 sm:p-1.5 shadow-lg backdrop-blur-xs"
+            className="fixed right-2.5 sm:right-3 z-20 flex max-w-[calc(100%-1.25rem)] sm:max-w-[calc(100%-1.5rem)] items-center gap-0.5 sm:gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1 sm:p-1.5 shadow-lg backdrop-blur-xs"
           >
+            <label className="inline-flex min-w-0 shrink items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span className="hidden sm:inline shrink-0">贴吧</span>
+              <select
+                value={forumFilter}
+                onChange={(e) => handleDockedForumChange(e.target.value as 'all' | ForumKey)}
+                className={`h-[34px] max-w-[92px] sm:max-w-none rounded-lg border px-1.5 sm:px-2.5 text-xs font-medium focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer ${
+                  forumFilter !== 'all'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
+                }`}
+                aria-label="选择贴吧分类"
+              >
+                <option value="all" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                  全部贴吧
+                </option>
+                <option value="eve" className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                  EVE 吧
+                </option>
+                <option
+                  value="eve欧服"
+                  className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                >
+                  EVE 欧服吧
+                </option>
+              </select>
+            </label>
             <label className="inline-flex min-w-0 shrink items-center gap-1.5 text-xs text-[var(--text-muted)]">
               <span className="hidden sm:inline shrink-0">题材</span>
               <select
                 value={categoryFilter}
                 onChange={(e) => handleDockedCategoryChange(e.target.value as 'all' | StoryCategory)}
-                className={`h-[34px] max-w-[106px] sm:max-w-none rounded-lg border px-1.5 sm:px-2.5 text-xs font-medium focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer ${
+                className={`h-[34px] max-w-[92px] sm:max-w-none rounded-lg border px-1.5 sm:px-2.5 text-xs font-medium focus:border-[var(--accent-primary)] focus:outline-none cursor-pointer ${
                   categoryFilter !== 'all'
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-primary)]'
@@ -1062,7 +1105,7 @@ export default function App() {
                 ))}
               </select>
             </label>
-            {rankingControls}
+            {renderRankingControls(true)}
           </div>
         )}
 

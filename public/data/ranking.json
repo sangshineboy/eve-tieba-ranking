@@ -2,7 +2,7 @@
   "schemaVersion": "eve-tieba-ranking-v1",
   "formulaId": "tieba-heat-v1",
   "formulaText": "原帖综合热度 = 原帖回复 × 12 + 原帖点赞 × 5 + 原帖收藏 × 18 + 原帖浏览 × 0.08",
-  "generatedAt": "2026-12-22T23:00:36.296Z",
+  "generatedAt": "2026-12-23T13:10:25.511Z",
   "snapshotDate": "2026-12-13",
   "site": {
     "name": "星海漫游笔记 · 贴吧故事集",
@@ -39,12 +39,12 @@
     ]
   },
   "stats": {
-    "totalStories": 103,
-    "eveCount": 57,
-    "serenityCount": 46,
+    "totalStories": 114,
+    "eveCount": 65,
+    "serenityCount": 49,
     "seriesCount": 5,
-    "totalReplies": 49869,
-    "totalViews": 2159062
+    "totalReplies": 52319,
+    "totalViews": 2290286
   },
   "forums": [
     {
@@ -52,14 +52,14 @@
       "label": "EVE 吧",
       "member_num": 578063,
       "post_num": 27807979,
-      "story_count": 57
+      "story_count": 65
     },
     {
       "fname": "eve欧服",
       "label": "EVE 欧服吧",
       "member_num": 46492,
       "post_num": 1783965,
-      "story_count": 46
+      "story_count": 49
     }
   ],
   "stories": [
@@ -1550,6 +1550,60 @@
     },
     {
       "rank": 27,
+      "id": "eve-travel-ragnarok-wreck-2015",
+      "tid": 3512996110,
+      "title": "【EVE旅行手册】米玛塔尔泰坦“独居者”残骸",
+      "displayTitle": "【EVE旅行手册】米玛塔尔泰坦“独居者”残骸",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "O堕机械球",
+      "authorLevel": 9,
+      "category": "history",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2015-01-07",
+      "lastDate": "2017-10-18",
+      "year": 2015,
+      "isGood": true,
+      "summary": "借一趟前往伊那卡蒙低安星系的旅行，作者从“克隆飞行员船只也需要大量船员”讲起，循着米玛塔尔泰坦“独居者”的残骸，拼出舰船陨落与船员命运的设定往事；图文并茂，是 EVE 旅行手册系列里偏叙事的一篇。",
+      "quote": "所以，任何一艘泰坦的陨落都相当于一个小型城市的毁灭。",
+      "highlights": [
+        "以泰坦残骸为线索的星海旅行手记",
+        "讲述船员与“独居者”残骸的往事",
+        "700+ 回复的经典连载"
+      ],
+      "tags": [
+        "EVE旅行手册",
+        "泰坦残骸",
+        "米玛塔尔",
+        "设定考据"
+      ],
+      "readHint": "旅行手记 · 先看第 1 楼，再读第 48 楼残骸往事",
+      "webUrl": "https://tieba.baidu.com/p/3512996110",
+      "metrics": {
+        "reply_num": 715,
+        "agree": 9,
+        "collect_num": 0,
+        "view_num": 25869,
+        "share_num": 1
+      },
+      "heatScore": 10695,
+      "scoreBreakdown": {
+        "reply": 8580,
+        "agree": 45,
+        "collect": 0,
+        "view": 2070
+      },
+      "scoreShares": {
+        "reply": 80.2,
+        "agree": 0.4,
+        "collect": 0,
+        "view": 19.4
+      }
+    },
+    {
+      "rank": 28,
       "id": "end-of-history-2026",
       "tid": 10604804083,
       "title": "历史的终结",
@@ -1603,7 +1657,7 @@
       }
     },
     {
-      "rank": 28,
+      "rank": 29,
       "id": "nobody-memoir-5years",
       "tid": 8738371316,
       "title": "一个无名小卒的回忆录（长更）",
@@ -1657,7 +1711,7 @@
       }
     },
     {
-      "rank": 29,
+      "rank": 30,
       "id": "winter-coalition-defense-2019",
       "tid": 6078045856,
       "title": "【纪实】凛冬联盟群2019春季主权防守战",
@@ -1709,7 +1763,7 @@
       }
     },
     {
-      "rank": 30,
+      "rank": 31,
       "id": "my-years-in-eve-2018",
       "tid": 5699963390,
       "title": "我在EVE这几年（长篇连载）（重发）",
@@ -1763,7 +1817,7 @@
       }
     },
     {
-      "rank": 31,
+      "rank": 32,
       "id": "paoze-alliance-chronicle",
       "tid": 9742580717,
       "title": "晨曦袍泽联盟 记事帖（持续更新）",
@@ -1817,7 +1871,7 @@
       }
     },
     {
-      "rank": 32,
+      "rank": 33,
       "id": "netcafe-eve-71-anecdotes",
       "tid": 1542745918,
       "title": "[转] 网吧中的EVE趣事！",
@@ -1869,7 +1923,7 @@
       }
     },
     {
-      "rank": 33,
+      "rank": 34,
       "id": "eve-mod-revoked-2020",
       "tid": 6682181990,
       "title": "[公告]关于撤销 eve欧服 吧吧主管理权限的说明",
@@ -1923,7 +1977,7 @@
       }
     },
     {
-      "rank": 34,
+      "rank": 35,
       "id": "cn-major-wars-2017",
       "tid": 4922658960,
       "title": "那些年的金戈铁马，EVE国服大战纪实",
@@ -1978,7 +2032,7 @@
       }
     },
     {
-      "rank": 35,
+      "rank": 36,
       "id": "small-ship-brawl-series",
       "tid": 6764045148,
       "title": "小船莽系列",
@@ -2032,7 +2086,7 @@
       }
     },
     {
-      "rank": 36,
+      "rank": 37,
       "id": "3v-vs-pibc-2022",
       "tid": 7764089155,
       "title": "【长文】3V和PIBC相爱相杀，原因竟然是它？",
@@ -2086,7 +2140,7 @@
       }
     },
     {
-      "rank": 37,
+      "rank": 38,
       "id": "pibc-gm-interview-2021",
       "tid": 7349117097,
       "title": "PIBC5月12号晚的GM访谈记录放出了，听了一晚上总结了一下",
@@ -2140,7 +2194,7 @@
       }
     },
     {
-      "rank": 38,
+      "rank": 39,
       "id": "vvv-alliance-legends",
       "tid": 7025153799,
       "title": "【长期更新】VVV联盟传说和奇闻异事",
@@ -2194,7 +2248,7 @@
       }
     },
     {
-      "rank": 39,
+      "rank": 40,
       "id": "zero-to-corp-2025",
       "tid": 9394320576,
       "title": "开坑一个新人来到欧服后从零开始的军团建设路程",
@@ -2248,7 +2302,7 @@
       }
     },
     {
-      "rank": 40,
+      "rank": 41,
       "id": "pibc-chengdu-meetup-2014",
       "tid": 2965951673,
       "title": "直播，pibc成都之行，酒吧狂欢之夜",
@@ -2300,7 +2354,7 @@
       }
     },
     {
-      "rank": 41,
+      "rank": 42,
       "id": "interview-mantou-2014",
       "tid": 3061786622,
       "title": "《人物》第一期，军用馒头",
@@ -2354,7 +2408,7 @@
       }
     },
     {
-      "rank": 42,
+      "rank": 43,
       "id": "warning-chaos-corp-2025",
       "tid": 9749065335,
       "title": "给所有准备入坑的新人一封信，加入混沌军团一定要三思！！！",
@@ -2408,7 +2462,7 @@
       }
     },
     {
-      "rank": 43,
+      "rank": 44,
       "id": "newbie-fought-scammer-by-rules",
       "tid": 4826930633,
       "title": "萌新简单谈一下如何在被骗后依法保护自己的权益",
@@ -2460,7 +2514,7 @@
       }
     },
     {
-      "rank": 44,
+      "rank": 45,
       "id": "chronicle-falling-skies-translation",
       "tid": 2334670028,
       "title": "【原创翻译】EVE编年史故事——《Falling Skies》",
@@ -2512,7 +2566,7 @@
       }
     },
     {
-      "rank": 45,
+      "rank": 46,
       "id": "dawn-server-day-one-review-2022",
       "tid": 7988472093,
       "title": "【负责任，认真水】曙光服开服一天测试初体验",
@@ -2564,7 +2618,7 @@
       }
     },
     {
-      "rank": 46,
+      "rank": 47,
       "id": "fdk-before-collapse-23-things",
       "tid": 4311696748,
       "title": "ＦＤＫ灭亡前的２３事，上次说好的后续",
@@ -2616,7 +2670,7 @@
       }
     },
     {
-      "rank": 47,
+      "rank": 48,
       "id": "goodbye-eve-11-years-veteran",
       "tid": 5568613780,
       "title": "再见EVE,再见EVER.",
@@ -2668,7 +2722,7 @@
       }
     },
     {
-      "rank": 48,
+      "rank": 49,
       "id": "diy-supercap-diary",
       "tid": 7870346875,
       "title": "咸鱼玩家，自搓超旗记录",
@@ -2722,7 +2776,7 @@
       }
     },
     {
-      "rank": 49,
+      "rank": 50,
       "id": "highsec-veteran-cn-factions-2019",
       "tid": 6322745032,
       "title": "论联盟规定与欧服华人势力点评及展望",
@@ -2774,7 +2828,7 @@
       }
     },
     {
-      "rank": 50,
+      "rank": 51,
       "id": "frt-entry-fee-drama-2026",
       "tid": 11241467412,
       "title": "Frt要求缴纳入团费，随后找理由把我提出，但入团费却不返",
@@ -2828,7 +2882,7 @@
       }
     },
     {
-      "rank": 51,
+      "rank": 52,
       "id": "cannot-talk-normally-frt",
       "tid": 10635420254,
       "title": "在frt死之前，这游戏永远无法正常交流了",
@@ -2883,7 +2937,7 @@
       }
     },
     {
-      "rank": 52,
+      "rank": 53,
       "id": "pirate-special-weapons-memoir",
       "tid": 6740987877,
       "title": "【长篇开坑】【全世界的二五仔联合起来】海盗联盟特武回忆录",
@@ -2937,7 +2991,7 @@
       }
     },
     {
-      "rank": 53,
+      "rank": 54,
       "id": "wwb2-war-report-2020",
       "tid": 6862023486,
       "title": "欧服世界大战目前战况。7月5日-8月5日",
@@ -2991,7 +3045,7 @@
       }
     },
     {
-      "rank": 54,
+      "rank": 55,
       "id": "bloodline-king-collapse-2026",
       "tid": 10903504830,
       "title": "（吃瓜）「血脉王」覆灭记",
@@ -3044,7 +3098,7 @@
       }
     },
     {
-      "rank": 55,
+      "rank": 56,
       "id": "3v-fc-2am-livestream-drama",
       "tid": 7985653000,
       "title": "权术、人心与阴谋——记某位3V联盟指挥凌晨2点的直播切瓜",
@@ -3098,7 +3152,7 @@
       }
     },
     {
-      "rank": 56,
+      "rank": 57,
       "id": "blue-donut-war-retrospective",
       "tid": 5556782142,
       "title": "南方战争Blue Donut War回顾（连载）",
@@ -3150,7 +3204,115 @@
       }
     },
     {
-      "rank": 57,
+      "rank": 58,
+      "id": "ten-years-goodbye-cn-2018",
+      "tid": 5618250396,
+      "title": "【十年】再见了，国服！",
+      "displayTitle": "【十年】再见了，国服！",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "跨服通用",
+      "author": "席拉守望者",
+      "authorLevel": 7,
+      "category": "memoir",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2018-03-27",
+      "lastDate": "2020-07-30",
+      "year": 2018,
+      "isGood": true,
+      "summary": "一位国服十年老兵写下的告别帖：从刚入坑的青涩岁月，到在联盟与军团里结识的朋友和战斗，再到决定离开国服、带着队伍转战欧服。文字直白克制，是 2018 年国服移民潮里一份典型的个人记录。",
+      "quote": "保持初心，方得始终！",
+      "highlights": [
+        "国服十年老兵的第一人称告别",
+        "带着伙伴转战欧服的启程记录",
+        "2018 年国服移民潮的一手样本"
+      ],
+      "tags": [
+        "国服往事",
+        "欧服移民",
+        "老兵回忆",
+        "2018"
+      ],
+      "readHint": "十年老兵告别国服 · 约 8 分钟",
+      "webUrl": "https://tieba.baidu.com/p/5618250396",
+      "metrics": {
+        "reply_num": 194,
+        "agree": 152,
+        "collect_num": 0,
+        "view_num": 23859,
+        "share_num": 14
+      },
+      "heatScore": 4997,
+      "scoreBreakdown": {
+        "reply": 2328,
+        "agree": 760,
+        "collect": 0,
+        "view": 1909
+      },
+      "scoreShares": {
+        "reply": 46.6,
+        "agree": 15.2,
+        "collect": 0,
+        "view": 38.2
+      }
+    },
+    {
+      "rank": 59,
+      "id": "h-shu-cn-community-battle-2017",
+      "tid": 5248232929,
+      "title": "【H叔出品】网络主权寸土不让！欧服华人集体赴死抗击侵略者！",
+      "displayTitle": "【H叔出品】网络主权寸土不让：欧服华人集体参战记录",
+      "forum": "eve欧服",
+      "forumLabel": "EVE 欧服吧",
+      "serverScope": "欧服 / 宁静",
+      "author": "hitncl",
+      "authorLevel": 15,
+      "category": "warfare",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2017-07-29",
+      "lastDate": "2020-09-24",
+      "year": 2017,
+      "isGood": true,
+      "summary": "以“欧服华人近十年来打过的最大的一仗”开篇，作者记录 2017 年华人军团集体参战的一场大型防守战，并附上 B 站现场视频；短帖加影像，保留了当时海外华人势力的集体情绪。",
+      "quote": "这是欧服华人近十年来打过的最大的一场仗！",
+      "highlights": [
+        "2017 年欧服华人大型会战记录",
+        "帖内附 B 站现场视频",
+        "欧服华人势力史的一手注脚"
+      ],
+      "tags": [
+        "欧服战史",
+        "华人军团",
+        "H叔",
+        "2017"
+      ],
+      "readHint": "2017 欧服华人大会战 · 附现场视频",
+      "webUrl": "https://tieba.baidu.com/p/5248232929",
+      "metrics": {
+        "reply_num": 274,
+        "agree": 81,
+        "collect_num": 0,
+        "view_num": 15995,
+        "share_num": 3
+      },
+      "heatScore": 4973,
+      "scoreBreakdown": {
+        "reply": 3288,
+        "agree": 405,
+        "collect": 0,
+        "view": 1280
+      },
+      "scoreShares": {
+        "reply": 66.1,
+        "agree": 8.1,
+        "collect": 0,
+        "view": 25.7
+      }
+    },
+    {
+      "rank": 60,
       "id": "roadhardt-pvp-diary",
       "tid": 5373755164,
       "title": "新人欧服PVP作死日记",
@@ -3202,7 +3364,7 @@
       }
     },
     {
-      "rank": 58,
+      "rank": 61,
       "id": "cacx-laolu-drama-2026",
       "tid": 10482607135,
       "title": "混沌仲裁者（CACX）最近被劝退的牢陆",
@@ -3256,7 +3418,60 @@
       }
     },
     {
-      "rank": 59,
+      "rank": 62,
+      "id": "eve-today-in-history-2015",
+      "tid": 3955905245,
+      "title": "EVE历史上的今天系列！",
+      "displayTitle": "EVE 历史上的今天系列！",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "无尽宇星",
+      "authorLevel": 17,
+      "category": "history",
+      "format": "long-text",
+      "status": "archived",
+      "createDate": "2015-08-08",
+      "lastDate": "2021-06-15",
+      "year": 2015,
+      "isGood": true,
+      "summary": "以“历史上的今天”方式逐日翻出 EVE 国服旧事：从 2008 年双 F 战争、卡彻战役到 2012 年西联与 FBP 的 G5ED 会战，再到 KDS 投降等节点，把零散战史按日期排成一份可查的日历式档案。",
+      "highlights": [
+        "按日期编排的国服战史碎片",
+        "覆盖 2008–2014 年多个关键节点",
+        "适合与国服通史互为索引"
+      ],
+      "tags": [
+        "国服战史",
+        "历史上的今天",
+        "战史资料",
+        "2015"
+      ],
+      "readHint": "按日翻阅的国服战史档案",
+      "webUrl": "https://tieba.baidu.com/p/3955905245",
+      "metrics": {
+        "reply_num": 357,
+        "agree": 8,
+        "collect_num": 0,
+        "view_num": 4425,
+        "share_num": 2
+      },
+      "heatScore": 4678,
+      "scoreBreakdown": {
+        "reply": 4284,
+        "agree": 40,
+        "collect": 0,
+        "view": 354
+      },
+      "scoreShares": {
+        "reply": 91.6,
+        "agree": 0.9,
+        "collect": 0,
+        "view": 7.6
+      }
+    },
+    {
+      "rank": 63,
       "id": "fm8052-jtpta-supercap-catch",
       "tid": 1738454998,
       "title": "直播新闻：两毒舰队在J-TPTA抓获RAC大航",
@@ -3308,7 +3523,7 @@
       }
     },
     {
-      "rank": 60,
+      "rank": 64,
       "id": "build-your-own-corp-essay",
       "tid": 2087981444,
       "title": "给所有EVE新人的建议：去创建自己的军团！",
@@ -3360,7 +3575,7 @@
       }
     },
     {
-      "rank": 61,
+      "rank": 65,
       "id": "marauder-musou-diary",
       "tid": 7113983502,
       "title": "【掠夺无双日记】",
@@ -3414,7 +3629,60 @@
       }
     },
     {
-      "rank": 62,
+      "rank": 66,
+      "id": "tga-alliance-history-2018",
+      "tid": 5521434511,
+      "title": "TGA史",
+      "displayTitle": "TGA 联盟史：从星河 V 联邦到北方战争",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "maierdanf",
+      "authorLevel": 12,
+      "category": "history",
+      "format": "long-text",
+      "status": "archived",
+      "createDate": "2018-01-19",
+      "lastDate": "2023-08-14",
+      "year": 2018,
+      "isGood": true,
+      "summary": "从 2012 年 FBP 重组、星河 V 联邦成立写起，按时间顺序梳理 TGA 在北方战争中的攻防、军团内讧与主权维护风波等节点，是补课国服 TGA 兴衰的一份编年体长帖。",
+      "highlights": [
+        "以年份串联 TGA 兴衰节点",
+        "北方战争、军团内讧与主权风波细节",
+        "可与现有 TGA 回忆录、灭亡史对照阅读"
+      ],
+      "tags": [
+        "TGA",
+        "星河V联邦",
+        "北方战争",
+        "国服史"
+      ],
+      "readHint": "国服联盟编年 · 约 15 分钟",
+      "webUrl": "https://tieba.baidu.com/p/5521434511",
+      "metrics": {
+        "reply_num": 204,
+        "agree": 105,
+        "collect_num": 0,
+        "view_num": 11318,
+        "share_num": 16
+      },
+      "heatScore": 3878,
+      "scoreBreakdown": {
+        "reply": 2448,
+        "agree": 525,
+        "collect": 0,
+        "view": 905
+      },
+      "scoreShares": {
+        "reply": 63.1,
+        "agree": 13.5,
+        "collect": 0,
+        "view": 23.3
+      }
+    },
+    {
+      "rank": 67,
       "id": "cn-factions-in-my-eyes-2020",
       "tid": 6498680826,
       "title": "闲来无事，写在afk（？）之前《我眼中的华人势力》",
@@ -3469,7 +3737,7 @@
       }
     },
     {
-      "rank": 63,
+      "rank": 68,
       "id": "ship-roles-guide-2025",
       "tid": 9979895913,
       "title": "【大篇】什么船擅长干什么",
@@ -3521,7 +3789,7 @@
       }
     },
     {
-      "rank": 64,
+      "rank": 69,
       "id": "fanfic-outer-lanes",
       "tid": 4838342085,
       "title": "【同人小说】界外航线",
@@ -3573,7 +3841,7 @@
       }
     },
     {
-      "rank": 65,
+      "rank": 70,
       "id": "ph-collapse-2026",
       "tid": 10476537533,
       "title": "PH 崩盘启示录【转载自HY的文章】",
@@ -3627,7 +3895,60 @@
       }
     },
     {
-      "rank": 66,
+      "rank": 71,
+      "id": "goodbye-captains-quarters-2018",
+      "tid": 5898242936,
+      "title": "再见 舰长室",
+      "displayTitle": "再见 舰长室",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "跨服通用",
+      "author": "嬲视众生",
+      "authorLevel": 13,
+      "category": "culture",
+      "format": "image-story",
+      "status": "classic",
+      "createDate": "2018-09-30",
+      "lastDate": "2024-09-14",
+      "year": 2018,
+      "isGood": true,
+      "summary": "用一组舰长室截图向这个能走动的小空间告别：楼主贴出 A 族舰长室等画面，引来吧友围观与怀念，也为 EVE 客户端里那段“站在舰桥上看宇宙”的日子留下了一份图片记录。",
+      "highlights": [
+        "舰长室截图纪念帖",
+        "153 赞的集体怀旧现场",
+        "记录 EVE 客户端的旧日生活感"
+      ],
+      "tags": [
+        "舰长室",
+        "截图",
+        "怀旧",
+        "2018"
+      ],
+      "readHint": "多图纪念 · 约 3 分钟",
+      "webUrl": "https://tieba.baidu.com/p/5898242936",
+      "metrics": {
+        "reply_num": 79,
+        "agree": 153,
+        "collect_num": 20,
+        "view_num": 17068,
+        "share_num": 4
+      },
+      "heatScore": 3438,
+      "scoreBreakdown": {
+        "reply": 948,
+        "agree": 765,
+        "collect": 360,
+        "view": 1365
+      },
+      "scoreShares": {
+        "reply": 27.6,
+        "agree": 22.2,
+        "collect": 10.5,
+        "view": 39.7
+      }
+    },
+    {
+      "rank": 72,
       "id": "top10-meat-corps-2026",
       "tid": 10947640275,
       "title": "整个帖子评点10大肉团。欢迎指正",
@@ -3681,7 +4002,7 @@
       }
     },
     {
-      "rank": 67,
+      "rank": 73,
       "id": "f1-pilot-amateur-eve-comic",
       "tid": 5901908689,
       "title": "EVE 漫画",
@@ -3733,7 +4054,60 @@
       }
     },
     {
-      "rank": 68,
+      "rank": 74,
+      "id": "eve-water-interview-doctorlancet-2014",
+      "tid": 3427244429,
+      "title": "【EVE吧水比访谈第二期】【doctorlancet】政工乎？水比乎？",
+      "displayTitle": "EVE 吧水比访谈第二期：政工乎？水比乎？",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "吴石",
+      "authorLevel": 15,
+      "category": "culture",
+      "format": "interview",
+      "status": "archived",
+      "createDate": "2014-11-23",
+      "lastDate": "2014-12-30",
+      "year": 2014,
+      "isGood": true,
+      "summary": "以电台节目般口吻开展的吧内人物访谈第二期，从 ID 由来、EVE 经历、日常八卦聊到吧内“水比”与“政工”文化；提问轻快，保留了早期 EVE 吧熟人社区的鲜活气氛。",
+      "highlights": [
+        "EVE 吧早期自制人物访谈",
+        "聊 ID、游戏经历与吧内水比文化",
+        "2014 年社区氛围的生动切片"
+      ],
+      "tags": [
+        "人物访谈",
+        "EVE吧",
+        "水比文化",
+        "2014"
+      ],
+      "readHint": "EVE 吧自制人物访谈 · 约 8 分钟",
+      "webUrl": "https://tieba.baidu.com/p/3427244429",
+      "metrics": {
+        "reply_num": 198,
+        "agree": 3,
+        "collect_num": 0,
+        "view_num": 9832,
+        "share_num": 0
+      },
+      "heatScore": 3178,
+      "scoreBreakdown": {
+        "reply": 2376,
+        "agree": 15,
+        "collect": 0,
+        "view": 787
+      },
+      "scoreShares": {
+        "reply": 74.8,
+        "agree": 0.5,
+        "collect": 0,
+        "view": 24.8
+      }
+    },
+    {
+      "rank": 75,
       "id": "monument-citadel-repowered-2020",
       "tid": 6623003645,
       "title": "热烈庆祝新伊甸纪念碑建造与维护公司空堡恢复运转",
@@ -3785,7 +4159,7 @@
       }
     },
     {
-      "rank": 69,
+      "rank": 76,
       "id": "sanxin-miner-memoir",
       "tid": 5895779390,
       "title": "三心的回忆录",
@@ -3837,7 +4211,7 @@
       }
     },
     {
-      "rank": 70,
+      "rank": 77,
       "id": "genesis-vs-frt-2026",
       "tid": 10489881442,
       "title": "创世内部矛盾还有和frt的爱恨情仇",
@@ -3891,7 +4265,7 @@
       }
     },
     {
-      "rank": 71,
+      "rank": 78,
       "id": "minmatar-ships-norse-mythology",
       "tid": 1764203587,
       "title": "“在盲者的国度里，独眼即是国王”——米玛塔尔舰船名字背后的故事",
@@ -3943,7 +4317,7 @@
       }
     },
     {
-      "rank": 72,
+      "rank": 79,
       "id": "late-yy-warning-4panel-comic",
       "tid": 2650170716,
       "title": "【EVE四格漫画】迟到的YY预警！怎么想都是你们的错....",
@@ -3995,7 +4369,7 @@
       }
     },
     {
-      "rank": 73,
+      "rank": 80,
       "id": "three-box-ratting-for-avatar-2026",
       "tid": 10926336786,
       "title": "开个流水账记录 3开炸鱼买神使",
@@ -4047,7 +4421,7 @@
       }
     },
     {
-      "rank": 74,
+      "rank": 81,
       "id": "isu-void-trade-drama-2022",
       "tid": 7844352824,
       "title": "号外！号外！ISU恐内乱！",
@@ -4101,7 +4475,7 @@
       }
     },
     {
-      "rank": 75,
+      "rank": 82,
       "id": "fm8052-g5ed-4am-decisive-battle",
       "tid": 1790665165,
       "title": "FM8052：成败之战？14日凌晨4点左右，G5ED之荆棘谷大决战",
@@ -4153,7 +4527,7 @@
       }
     },
     {
-      "rank": 76,
+      "rank": 83,
       "id": "avoid-bee-cn-corp-2025",
       "tid": 9392167312,
       "title": "强烈建议避坑蜜蜂中文军团！附解决办法",
@@ -4207,7 +4581,7 @@
       }
     },
     {
-      "rank": 77,
+      "rank": 84,
       "id": "chat-about-nullsec-cn-corps-2025",
       "tid": 10096178846,
       "title": "闲谈EVE内的00军团",
@@ -4260,7 +4634,61 @@
       }
     },
     {
-      "rank": 78,
+      "rank": 85,
+      "id": "cn-server-history-2011-2014",
+      "tid": 2977891184,
+      "title": "[历pian史fen贴] 粗略的回顾下11年中旬至14年4月的这段国服史",
+      "displayTitle": "[历史帖] 粗略回顾 2011 年中旬至 2014 年 4 月的国服史",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "銀の幻狼",
+      "authorLevel": 14,
+      "category": "history",
+      "format": "long-text",
+      "status": "archived",
+      "createDate": "2014-04-12",
+      "lastDate": "2015-09-01",
+      "year": 2014,
+      "isGood": true,
+      "summary": "2011 年入坑的玩家按时间线回顾 2011 年中到 2014 年 4 月的国服旧事：2R 事件、第二次特步特战役、ZO-P5K 首次超旗战，以及甜橙开服后的抢人大战与 TGA 重组；夹叙夹议，是一份很有现场感的口述史。",
+      "highlights": [
+        "2011–2014 国服势力变迁亲历记",
+        "从特步特战役写到甜橙重开服",
+        "可与国服十年战史对照阅读"
+      ],
+      "tags": [
+        "国服历史",
+        "特步特",
+        "超旗战",
+        "甜橙时代",
+        "2014"
+      ],
+      "readHint": "国服 2011–2014 亲历回顾 · 约 15 分钟",
+      "webUrl": "https://tieba.baidu.com/p/2977891184",
+      "metrics": {
+        "reply_num": 194,
+        "agree": 3,
+        "collect_num": 0,
+        "view_num": 1595,
+        "share_num": 1
+      },
+      "heatScore": 2471,
+      "scoreBreakdown": {
+        "reply": 2328,
+        "agree": 15,
+        "collect": 0,
+        "view": 128
+      },
+      "scoreShares": {
+        "reply": 94.2,
+        "agree": 0.6,
+        "collect": 0,
+        "view": 5.2
+      }
+    },
+    {
+      "rank": 86,
       "id": "oube-faction-titan-bait-2026",
       "tid": 11093510329,
       "title": "欧贝超期bait，势力泰坦陨落",
@@ -4315,7 +4743,7 @@
       }
     },
     {
-      "rank": 79,
+      "rank": 87,
       "id": "hunting-oasa-bot-stormbringer-2024",
       "tid": 8859286444,
       "title": "【教学贴】如何狩猎欧莎星域的脚本唤风",
@@ -4368,7 +4796,61 @@
       }
     },
     {
-      "rank": 80,
+      "rank": 88,
+      "id": "happy-first-eve-journey-2011",
+      "tid": 1095248654,
+      "title": "【整理重发】快乐，才是游戏的第一要义！新老共勉，我奇葩的eve之路",
+      "displayTitle": "【整理重发】快乐，才是游戏的第一要义！新老共勉，我奇葩的 EVE 之路",
+      "forum": "eve",
+      "forumLabel": "EVE 吧",
+      "serverScope": "国服 / 晨曦",
+      "author": "宁静2160",
+      "authorLevel": 14,
+      "category": "memoir",
+      "format": "long-text",
+      "status": "archived",
+      "createDate": "2013-06-14",
+      "lastDate": "2014-10-01",
+      "year": 2013,
+      "isGood": true,
+      "summary": "2011 年老玩家回顾自己三年半的“奇葩”EVE 之路：技能随手挂、开着乌鸦闯 00、爆船闹笑话，却始终相信开心比强大更重要；文章还吐槽了论坛里的嘴仗，是一份轻松真诚的早期玩家心态记录。",
+      "quote": "我不强，我穷，但我收获了无尽的快乐！",
+      "highlights": [
+        "2011 年老玩家自嘲式回忆",
+        "乱挂技能、乌鸦闯 00 与爆船趣事",
+        "“开心第一”的早期社区心态"
+      ],
+      "tags": [
+        "老玩家",
+        "回忆录",
+        "2011",
+        "游戏心态"
+      ],
+      "readHint": "2011 年老玩家自述 · 约 10 分钟",
+      "webUrl": "https://tieba.baidu.com/p/1095248654",
+      "metrics": {
+        "reply_num": 104,
+        "agree": 0,
+        "collect_num": 0,
+        "view_num": 13210,
+        "share_num": 0
+      },
+      "heatScore": 2305,
+      "scoreBreakdown": {
+        "reply": 1248,
+        "agree": 0,
+        "collect": 0,
+        "view": 1057
+      },
+      "scoreShares": {
+        "reply": 54.1,
+        "agree": 0,
+        "collect": 0,
+        "view": 45.9
+      }
+    },
+    {
+      "rank": 89,
       "id": "zhonglingyi-pirate-story",
       "tid": 7240217506,
       "title": "《如何从0开始学着当好一个兵》钟灵一 故事篇",
@@ -4422,7 +4904,7 @@
       }
     },
     {
-      "rank": 81,
+      "rank": 90,
       "id": "western-media-fall-of-tga",
       "tid": 2588482712,
       "title": "【翻译】【出口转内销】 英文媒体（？）报道的TGA的灭亡",
@@ -4474,7 +4956,7 @@
       }
     },
     {
-      "rank": 82,
+      "rank": 91,
       "id": "reverse-scam-extra-zero-2026",
       "tid": 10907812962,
       "title": "反向诈骗第一人",
@@ -4526,7 +5008,7 @@
       }
     },
     {
-      "rank": 83,
+      "rank": 92,
       "id": "four-ancient-civilizations-lore",
       "tid": 7608649097,
       "title": "【EVE设定】四大上古文明历史考证（转自知乎@南冥大鹏）",
@@ -4578,7 +5060,7 @@
       }
     },
     {
-      "rank": 84,
+      "rank": 93,
       "id": "fanfic-miss-airi-adventure",
       "tid": 4887424660,
       "title": "同人·爱瑞小姐的奇妙冒险",
@@ -4630,7 +5112,7 @@
       }
     },
     {
-      "rank": 85,
+      "rank": 94,
       "id": "genesis-independence-frt-discourse-2026",
       "tid": 11243995268,
       "title": "绷，创世的生态位在frt政工评价里终于和帝国系一致了",
@@ -4682,7 +5164,7 @@
       }
     },
     {
-      "rank": 86,
+      "rank": 95,
       "id": "kzu-bee-cn-voice-record-2026",
       "tid": 11007608979,
       "title": "开个帖子，记录一下KZU和蜜蜂中文团的那些事",
@@ -4736,7 +5218,7 @@
       }
     },
     {
-      "rank": 87,
+      "rank": 96,
       "id": "40-meta-cap-battery-incident",
       "tid": 9487993289,
       "title": "40大电池事件记录贴。",
@@ -4824,7 +5306,7 @@
       ]
     },
     {
-      "rank": 88,
+      "rank": 97,
       "id": "heiqang-new-eden-anthology",
       "tid": 2328878418,
       "title": "【黑枪出品，品质保证】新伊甸故事集",
@@ -4876,7 +5358,7 @@
       }
     },
     {
-      "rank": 89,
+      "rank": 98,
       "id": "first-cn-fortizar-serenity-2016",
       "tid": 4541086214,
       "title": "【欧服战场快报】华人首个大型堡垒上线",
@@ -4928,7 +5410,7 @@
       }
     },
     {
-      "rank": 90,
+      "rank": 99,
       "id": "eve-ramblings-2008-to-black-rise",
       "tid": 4316504300,
       "title": "我的EVE杂谈---随手写，篇幅不一定",
@@ -4980,7 +5462,7 @@
       }
     },
     {
-      "rank": 91,
+      "rank": 100,
       "id": "four-years-eve-scifi-novel-2020",
       "tid": 7111933112,
       "title": "耗时四年，总算是完成了这部以EVE为原型的科幻小说。",
@@ -5032,7 +5514,7 @@
       }
     },
     {
-      "rank": 92,
+      "rank": 101,
       "id": "blue-donut-war-year-review-2018",
       "tid": 5721555307,
       "title": "蓝色甜甜圈战争尘埃落定，短短一年时间星图西部天翻地覆。",
@@ -5084,7 +5566,7 @@
       }
     },
     {
-      "rank": 93,
+      "rank": 102,
       "id": "eve-dev-big-chess-w477p-jove",
       "tid": 3650184525,
       "title": "EVE开发商在下很大一盘棋——近几个月来的EVE背景故事分析",
@@ -5136,7 +5618,7 @@
       }
     },
     {
-      "rank": 94,
+      "rank": 103,
       "id": "wc-ceo-cl-supercap-battle-2018",
       "tid": 5713609730,
       "title": "【来自凛冬CEO的声音】C-L超旗战始末及意义",
@@ -5188,7 +5670,7 @@
       }
     },
     {
-      "rank": 95,
+      "rank": 104,
       "id": "consumable-or-brother-2026",
       "tid": 11206587840,
       "title": "耗材还是兄弟，你得是找到对的军团",
@@ -5240,7 +5722,7 @@
       }
     },
     {
-      "rank": 96,
+      "rank": 105,
       "id": "zero-spend-corpse-collector-2025",
       "tid": 9916902647,
       "title": "说说我个人的欧服经历 以及个人澄清",
@@ -5292,7 +5774,61 @@
       }
     },
     {
-      "rank": 97,
+      "rank": 106,
+      "id": "h-shu-winter-history-season1-2018",
+      "tid": 5766400998,
+      "title": "【H叔出品】凛冬奋斗史！大型网络科幻番剧第一季！",
+      "displayTitle": "【H叔出品】凛冬奋斗史！大型网络科幻番剧第一季！",
+      "forum": "eve欧服",
+      "forumLabel": "EVE 欧服吧",
+      "serverScope": "欧服 / 宁静",
+      "author": "hitncl",
+      "authorLevel": 15,
+      "category": "warfare",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2018-06-25",
+      "lastDate": "2019-09-17",
+      "year": 2018,
+      "isGood": true,
+      "summary": "凛冬用“大型网络科幻番剧第一季”的形式回顾 2017–2018 年的崛起：从击败海盗邻居、FCON、SOLAR 到让 DRF 成为历史，作者用“最瘦弱的东方人每局梭哈”的比喻写下草创期的生死战，帖内附视频。",
+      "quote": "历史不会忘记他们的名字与努力！",
+      "highlights": [
+        "凛冬 2017–2018 崛起战史回顾",
+        "附作者制作的《凛冬奋斗史》视频",
+        "可与凛冬超旗战、北方战争条目串联"
+      ],
+      "tags": [
+        "凛冬",
+        "欧服战史",
+        "H叔",
+        "2018"
+      ],
+      "readHint": "凛冬崛起第一季 · 附视频回顾",
+      "webUrl": "https://tieba.baidu.com/p/5766400998",
+      "metrics": {
+        "reply_num": 75,
+        "agree": 37,
+        "collect_num": 0,
+        "view_num": 4915,
+        "share_num": 8
+      },
+      "heatScore": 1478,
+      "scoreBreakdown": {
+        "reply": 900,
+        "agree": 185,
+        "collect": 0,
+        "view": 393
+      },
+      "scoreShares": {
+        "reply": 60.9,
+        "agree": 12.5,
+        "collect": 0,
+        "view": 26.6
+      }
+    },
+    {
+      "rank": 107,
       "id": "second-northern-war-2012-review",
       "tid": 1802318435,
       "title": "EVE两大阵营解说及第二次北方战役点评——骷髅有爱（转ECF）",
@@ -5344,7 +5880,61 @@
       }
     },
     {
-      "rank": 98,
+      "rank": 108,
+      "id": "igc-zhuque-drama-2024",
+      "tid": 8968264055,
+      "title": "进来吃个IGC旗下朱雀战术小队的瓜",
+      "displayTitle": "进来吃个 IGC 旗下朱雀战术小队的瓜",
+      "forum": "eve欧服",
+      "forumLabel": "EVE 欧服吧",
+      "serverScope": "欧服 / 宁静",
+      "author": "夜刀神真香233",
+      "authorLevel": 9,
+      "category": "drama",
+      "format": "long-text",
+      "status": "classic",
+      "createDate": "2024-04-06",
+      "lastDate": "2024-04-06",
+      "year": 2024,
+      "isGood": false,
+      "summary": "2024 年发布于 EVE 欧服吧的一则军团争议帖：楼主以亲历者身份讲述自己从玄武转团到 FRT 的经过，以及与旧团管理在配装、带新和转团问题上的分歧；属于个人视角的吃瓜帖，适合作为欧服华人军团生态的旁证，阅读时需自行辨别。",
+      "highlights": [
+        "2024 年欧服军团纠纷帖",
+        "从玄武转团到 FRT 的个人叙述",
+        "涉及配装、带新与转团争议"
+      ],
+      "tags": [
+        "欧服吃瓜",
+        "IGC",
+        "朱雀战术小队",
+        "军团纠纷",
+        "2024"
+      ],
+      "readHint": "2024 欧服军团争议帖 · 个人视角",
+      "webUrl": "https://tieba.baidu.com/p/8968264055",
+      "metrics": {
+        "reply_num": 56,
+        "agree": 46,
+        "collect_num": 2,
+        "view_num": 3138,
+        "share_num": 2
+      },
+      "heatScore": 1189,
+      "scoreBreakdown": {
+        "reply": 672,
+        "agree": 230,
+        "collect": 36,
+        "view": 251
+      },
+      "scoreShares": {
+        "reply": 56.5,
+        "agree": 19.3,
+        "collect": 3,
+        "view": 21.1
+      }
+    },
+    {
+      "rank": 109,
       "id": "nova-first-wingman",
       "tid": 5133438329,
       "title": "新星回忆录：我在P团当总监的日子",
@@ -5396,7 +5986,7 @@
       }
     },
     {
-      "rank": 99,
+      "rank": 110,
       "id": "eve-scout-chance-encounter",
       "tid": 5989085245,
       "title": "一个非常棒的公益组织《EVE-Scout Enclave》",
@@ -5447,7 +6037,7 @@
       }
     },
     {
-      "rank": 100,
+      "rank": 111,
       "id": "boss-collapse-drone-region-2026",
       "tid": 11203831871,
       "title": "（纯灌水）BOSS系崩盘，无人机区大洗牌。吃鸡进入加时赛？？？",
@@ -5499,7 +6089,7 @@
       }
     },
     {
-      "rank": 101,
+      "rank": 112,
       "id": "madman-diary-2025",
       "tid": 9922056727,
       "title": "狂人日记 -- 记录下这轮回归下00的故事",
@@ -5553,7 +6143,7 @@
       }
     },
     {
-      "rank": 102,
+      "rank": 113,
       "id": "trillion-isk-ledger",
       "tid": 11154985367,
       "title": "[记录贴]我要在eve挣够10000亿ISK！！！",
@@ -5605,7 +6195,7 @@
       }
     },
     {
-      "rank": 103,
+      "rank": 114,
       "id": "tpy-laohuo-2006-history",
       "tid": 791507202,
       "title": "【蓝色太平洋】 TPY老霍的ＥＶＥ历史：有你没体验过的精彩！",
