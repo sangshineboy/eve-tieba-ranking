@@ -9,6 +9,7 @@ import {
   List,
   Monitor,
   Moon,
+  PlayCircle,
   Search,
   Smartphone,
   Star,
@@ -25,7 +26,13 @@ import { CompactRow } from './components/CompactRow'
 import { FriendLinksDialog } from './components/FriendLinksDialog'
 import { SiteFooter } from './components/SiteFooter'
 import { WelcomeNoticeModal, type NoticeMode } from './components/WelcomeNoticeModal'
-import { BRAND_NAME, NOTICE_VERSION, SITE_NAME, STORAGE_KEY } from './config/siteCompliance'
+import {
+  BILIBILI_INTRO_URL,
+  BRAND_NAME,
+  NOTICE_VERSION,
+  SITE_NAME,
+  STORAGE_KEY,
+} from './config/siteCompliance'
 import { CATEGORY_META, SORT_OPTIONS, type SortKey } from './constants'
 import type { ForumKey, RankingPayload, StoryCategory, StoryItem } from './types'
 import {
@@ -818,13 +825,28 @@ export default function App() {
       </header>
 
       <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-5 py-3.5 sm:py-5 space-y-4">
-        <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
-          <p>
-            收录 EVE 吧与 EVE 欧服吧百余篇经典长帖，<strong>故事梗概由 AI 撰写并经人工校对整理</strong>，方便先挑书再前往百度贴吧阅读原文。
-          </p>
-          <p>
-            回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算，「我的收藏」与已读记录仅保存在本机。
-          </p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs leading-relaxed text-[var(--text-secondary)]">
+          <div className="min-w-0 space-y-0.5">
+            <p>
+              收录 EVE 吧与 EVE 欧服吧百余篇经典长帖，<strong>故事梗概由 AI 撰写并经人工校对整理</strong>，方便先挑书再前往百度贴吧阅读原文。
+            </p>
+            <p>
+              回复、点赞、收藏和浏览量来自百度贴吧原帖快照（{payload?.snapshotDate ?? '加载中'}），综合热度由本站计算，「我的收藏」与已读记录仅保存在本机。
+            </p>
+          </div>
+          {BILIBILI_INTRO_URL && (
+            <a
+              href={BILIBILI_INTRO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="前往 B 站观看本站介绍视频（1 分 43 秒）"
+              className="inline-flex shrink-0 self-start sm:self-center items-center gap-1.5 rounded-full border border-pink-300/80 bg-pink-50/90 px-3 py-1 text-xs font-medium text-pink-700 hover:border-pink-400 hover:bg-pink-100/90 dark:border-pink-500/35 dark:bg-pink-500/12 dark:text-pink-300 dark:hover:border-pink-400/60 dark:hover:bg-pink-500/20 transition-colors whitespace-nowrap"
+            >
+              <PlayCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              <span>B 站介绍视频</span>
+              <span className="tabular-nums text-[11px] opacity-75">1:43</span>
+            </a>
+          )}
         </div>
         <section
           ref={filterRef}

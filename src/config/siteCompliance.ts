@@ -9,6 +9,9 @@ export const QQ_GROUP_URL = 'https://qm.qq.com/q/EPRc1bJbCU'
 // 仅当项目有公开仓库时填写；留空则隐藏反馈弹窗里的 GitHub Issue 卡片
 export const GITHUB_REPO_URL = 'https://github.com/sangshineboy/eve-tieba-ranking'
 
+// B 站介绍视频入口（留空则隐藏）
+export const BILIBILI_INTRO_URL = 'https://www.bilibili.com/video/BV1CGSbzhE2A'
+
 export const ICP_NUMBER = '苏ICP备2026104062号-1'
 export const ICP_URL = 'https://beian.miit.gov.cn/'
 
